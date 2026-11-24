@@ -27,6 +27,14 @@ public class StaffInfo {
     @Column(nullable = false, name = "Supervisor_1")
     private String supervisor1;
 
+    @Column(name = "Position_2")
+    private String position2;
+
+    @Column(name = "Supervisor_2")
+    private String supervisor2;
+
+    @Column(name = "Current_Points")
+    private Integer currentPoints;
     @Column(nullable = false, name = "Current_Points")
     private int currentPoints;
 
