@@ -3,6 +3,9 @@ package com.group3.learningcommonsproject.entities;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.HashSet;
+import java.util.Set;
+
 @Entity
 @Table(name = "staff_information")
 @Getter
@@ -44,5 +47,8 @@ public class StaffInfo {
             joinColumns = @JoinColumn(name = "staff_id"),
             inverseJoinColumns = @JoinColumn(name = "program_id")
     )
-    private java.util.List<Program> programs;
+
+    private Set<Program> programs = new HashSet<>();;
+
+
 }
