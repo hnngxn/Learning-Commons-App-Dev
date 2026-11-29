@@ -26,7 +26,7 @@ public class StaffInfoService {
                 staffInfo.getEmail() == null ||
                 staffInfo.getPosition1() == null ||
                 staffInfo.getSupervisor1() == null ||
-                staffInfo.getCurrentPoints() == null) {
+                staffInfo.getCurrentPoints() == 0) {
             throw new BadRequest("Make sure all fields except position 2 and supervisor 2 are filled in!");
         }
         //endregion
@@ -67,4 +67,11 @@ public class StaffInfoService {
                 .map(staffInfoMapper::toDto)
                 .toList();
     }
-}
+
+    public List<StaffInfoDto> getStaffByProgram(Long programId) {
+        return staffInfoRepository.findByPrograms_Id(programId)
+                .stream()
+                .map(staffInfoMapper::toDto)
+                .toList();
+        }
+    }
