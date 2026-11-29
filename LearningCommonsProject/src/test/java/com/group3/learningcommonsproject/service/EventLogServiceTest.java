@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.when;
 
 import com.group3.learningcommonsproject.dto.EventLogDto;
-import com.group3.learningcommonsproject.entities.StaffInfo;
+import com.group3.learningcommonsproject.entity.StaffInfo;
 import com.group3.learningcommonsproject.entity.EventLog;
 import com.group3.learningcommonsproject.entity.PointEvent;
 import com.group3.learningcommonsproject.repository.EventLogRepository;
