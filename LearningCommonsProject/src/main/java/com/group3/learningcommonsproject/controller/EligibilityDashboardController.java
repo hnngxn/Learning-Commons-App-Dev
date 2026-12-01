@@ -6,6 +6,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import com.group3.learningcommonsproject.repository.StaffInfoRepository;
 
 import java.util.Comparator;
 import java.util.List;
@@ -21,12 +22,24 @@ public class EligibilityDashboardController {
     private static final List<String> STATUSES =
             List.of("Raise eligible", "Good standing", "Probation", "Termination");
 
+    private final StaffInfoRepository staffInfoRepository;
+
+    public EligibilityDashboardController(StaffInfoRepository staffInfoRepository) {
+        this.staffInfoRepository = staffInfoRepository;
+    }
+
     @GetMapping
     public String dashboard(@RequestParam(defaultValue = "") String name,
                             @RequestParam(defaultValue = "") String position,
                             @RequestParam(defaultValue = "") String status,
                             Model model) {
-        List<DashboardRowDto> allStaff = sampleStaff();
+
+        List<DashboardRowDto> allStaff = staffInfoRepository.findAll().stream()
+                .map(s -> new DashboardRowDto(s.getId(), s.getFullName(),
+                        s.getPosition1(), s.getSupervisor1(),
+                        s.getPosition2(), s.getSupervisor2(),
+                        s.getCurrentPoints() == null ? 0 : s.getCurrentPoints()))
+                .toList();
 
         List<DashboardRowDto> rows = allStaff.stream()
                 .filter(r -> name.isBlank() || r.getFullName().toLowerCase().contains(name.trim().toLowerCase()))
@@ -54,21 +67,5 @@ public class EligibilityDashboardController {
         model.addAttribute("position", position);
         model.addAttribute("status", status);
         return "eligibility-dashboard";
-    }
-
-    // Sample data until staff_information is on main
-    private List<DashboardRowDto> sampleStaff() {
-        return List.of(
-                new DashboardRowDto(1L, "Jordan Wells", "Tutor", "A. Ramirez", null, null, 115),
-                new DashboardRowDto(2L, "Devon Clark", "SI Leader", "M. Chen", null, null, 135),
-                new DashboardRowDto(3L, "Sam Rivera", "Tutor", "A. Ramirez", "Front Desk", "L. Brooks", 103),
-                new DashboardRowDto(4L, "Ari Lopez", "Tutor", "A. Ramirez", null, null, 38),
-                new DashboardRowDto(5L, "Robin Fields", "Front Desk", "L. Brooks", null, null, 68),
-                new DashboardRowDto(6L, "Jordan Price", "Academic Coach", "M. Chen", null, null, 72),
-                new DashboardRowDto(7L, "Casey Nguyen", "Writing Consultant", "L. Brooks", "Tutor", "A. Ramirez", 128),
-                new DashboardRowDto(8L, "Taylor Brooks", "SI Leader", "M. Chen", null, null, 0),
-                new DashboardRowDto(9L, "Morgan Lee", "Front Desk", "L. Brooks", null, null, 22),
-                new DashboardRowDto(10L, "Avery Patel", "Academic Coach", "M. Chen", "Front Desk", "L. Brooks", 90)
-        );
     }
 }
