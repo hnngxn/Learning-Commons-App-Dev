@@ -23,7 +23,9 @@ public class StaffInfoService {
         var staffInfo = staffInfoMapper.toEntity(data);
         //region if(staffInfo == null(){throw new BadRequest}
         if (staffInfo.getFullName() == null ||
+                staffInfo.getFullName().isBlank() ||
                 staffInfo.getEmail() == null ||
+                staffInfo.getEmail().isBlank() ||
                 staffInfo.getPosition1() == null ||
                 staffInfo.getSupervisor1() == null ||
                 staffInfo.getCurrentPoints() == 0) {
