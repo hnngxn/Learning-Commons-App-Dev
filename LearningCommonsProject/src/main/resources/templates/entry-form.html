@@ -67,7 +67,7 @@
             <option th:each="person : ${staffMembers}"
                     th:value="${person.id}"
                     th:selected="${person.id == selectedStaffId}"
-                    th:text="|${person.fullName} — ${person.position1} (${person.email})|">
+                    th:text="|${person.fullName} - ${person.position1} (${person.email})|">
             </option>
         </select>
 
@@ -77,6 +77,9 @@
             <option th:each="event : ${pointEvents}"
                     th:value="${event.id}"
                     th:selected="${form != null and event.id == form.pointEventId}"
+                    th:attr="data-min=${event.minPoints},
+                     data-max=${event.maxPoints},
+                     data-type=${event.eventType}"
                     th:text="|${event.eventType}: ${event.eventName}|">
             </option>
         </select>
@@ -87,8 +90,9 @@
                th:value="${form != null ? form.points : null}"
                aria-describedby="points-help"
                required>
+
         <small id="points-help">
-            Enter a positive whole number. Infractions subtract points.
+            Select an event to see the allowed point range.
         </small>
 
         <label for="eventDate">Event date</label>
@@ -118,5 +122,58 @@
         <button type="submit">Review entry</button>
     </form>
 </main>
+
+<script>
+    const eventSelect = document.getElementById('pointEventId');
+    const pointsInput = document.getElementById('points');
+    const pointsHelp = document.getElementById('points-help');
+
+    function updatePointLimits() {
+        const selectedOption =
+            eventSelect.options[eventSelect.selectedIndex];
+
+        if (!selectedOption.value) {
+            pointsInput.min = 1;
+            pointsInput.max = 2147483647;
+            pointsHelp.textContent =
+                'Select an event to see the allowed point range.';
+            return;
+        }
+
+        const min = Number(selectedOption.dataset.min);
+        const max = Number(selectedOption.dataset.max);
+        const type = selectedOption.dataset.type;
+
+        // Convert negative infraction ranges into positive input limits.
+        const inputMin = type === 'Infraction'
+            ? Math.abs(max)
+            : min;
+
+        const inputMax = type === 'Infraction'
+            ? Math.abs(min)
+            : max;
+
+        pointsInput.min = inputMin;
+        pointsInput.max = inputMax;
+
+        pointsHelp.textContent =
+            `Allowed points: ${inputMin} to ${inputMax}.`;
+
+        // Clear an existing value if it is outside the new event range.
+        if (pointsInput.value !== '') {
+            const value = Number(pointsInput.value);
+
+            if (value < inputMin || value > inputMax) {
+                pointsInput.value = '';
+            }
+        }
+    }
+
+    eventSelect.addEventListener('change', updatePointLimits);
+
+    // Initialize limits when the page loads, including when editing.
+    updatePointLimits();
+</script>
+
 </body>
 </html>
