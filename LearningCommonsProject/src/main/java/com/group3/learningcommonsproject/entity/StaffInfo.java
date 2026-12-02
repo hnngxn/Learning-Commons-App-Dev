@@ -39,7 +39,7 @@ public class StaffInfo {
     @Column(name = "Current_Points")
     private Integer currentPoints;
     @Column(nullable = false, name = "Current_Points")
-    private int currentPoints;
+    private Integer currentPoints;
 
     @ManyToMany
     @JoinTable(
