@@ -73,6 +73,13 @@ public class StaffInfoService {
     }
 
     public List<StaffInfoDto> getStaffByProgram(Long programId) {
+
+        if (programId == null) {
+            throw new IllegalArgumentException(
+                    "Program ID cannot be null"
+            );
+        }
+
         return staffInfoRepository.findByPrograms_Id(programId)
                 .stream()
                 .map(staffInfoMapper::toDto)
