@@ -23,15 +23,14 @@ public class StaffInfoService {
         var staffInfo = staffInfoMapper.toEntity(data);
         //region if(staffInfo == null(){throw new BadRequest}
         if (staffInfo.getFullName() == null ||
-                staffInfo.getFullName().isBlank() ||
-                staffInfo.getEmail() == null ||
-                staffInfo.getEmail().isBlank() ||
-                staffInfo.getPosition1() == null ||
-                staffInfo.getPosition1().isBlank() == null ||
-                staffInfo.getSupervisor1() == null ||
-                staffInfo.getSupervisor1().isBlank() == null ||
-                staffInfo.getCurrentPoints() == null ||
-                staffInfo.getCurrentPoints().isBlank()) {
+            staffInfo.getFullName().isBlank() ||
+            staffInfo.getEmail() == null ||
+            staffInfo.getEmail().isBlank() ||
+            staffInfo.getPosition1() == null ||
+            staffInfo.getPosition1().isBlank() ||
+            staffInfo.getSupervisor1() == null ||
+            staffInfo.getSupervisor1().isBlank() ||
+            staffInfo.getCurrentPoints() == null) {
             throw new BadRequest("Make sure all fields except position 2 and supervisor 2 are filled in!");
         }
         //endregion
