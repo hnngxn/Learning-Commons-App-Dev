@@ -37,6 +37,12 @@ public class StaffInfoController {
         return staffInfoService.getAllStaffInfo(sortBy);
     }
 
+    @GetMapping("/filter")
+    public List<StaffInfoDto> getStaffByProgram(@RequestParam Long programId) {
+        return staffInfoService.getStaffByProgram(programId);
+    }
+
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public StaffInfoDto createStaffInfo(@Valid @RequestBody StaffInfoDto data) {
