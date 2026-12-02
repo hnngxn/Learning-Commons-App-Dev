@@ -15,6 +15,9 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
+/**
+ * Exposes REST endpoints for listing and managing staff information.
+ */
 @RequiredArgsConstructor
 @RestController
 @Validated
@@ -23,6 +26,13 @@ public class StaffInfoController {
 
     private final StaffInfoService staffInfoService;
 
+    /**
+     * Lists staff records sorted by the requested supported property.
+     *
+     * @param sortBy sort key: {@code fullName}, {@code email}, or {@code employeeId}
+     * @return staff records in ascending order
+     * @throws ResponseStatusException if {@code sortBy} is unsupported
+     */
     @GetMapping
     public List<StaffInfoDto> getAllStaffInfo(
             @RequestParam(required = false, defaultValue = "fullName")
@@ -37,12 +47,25 @@ public class StaffInfoController {
         return staffInfoService.getAllStaffInfo(sortBy);
     }
 
+    /**
+     * Creates a staff record from a validated request.
+     *
+     * @param data validated staff details
+     * @return the created staff record
+     */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public StaffInfoDto createStaffInfo(@Valid @RequestBody StaffInfoDto data) {
         return staffInfoService.createStaffInfo(data);
     }
 
+    /**
+     * Updates a staff record from a validated request.
+     *
+     * @param id identifier of the staff record to update
+     * @param data validated staff details
+     * @return the updated staff record
+     */
     @PutMapping("/{id}")
     public StaffInfoDto updateStaffInfo(
             @PathVariable Long id,
@@ -51,6 +74,12 @@ public class StaffInfoController {
         return staffInfoService.updateStaffInfo(id, data);
     }
 
+    /**
+     * Deletes a staff record.
+     *
+     * @param id identifier of the staff record to delete
+     * @return an empty response with HTTP 204 status
+     */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteStaffInfo(@PathVariable Long id) {
         staffInfoService.deleteStaffInfo(id);

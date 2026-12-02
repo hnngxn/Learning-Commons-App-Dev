@@ -14,7 +14,12 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
-// Plain unit tests: the repository is mocked, so these run without MySQL.
+/**
+ * Unit tests for {@link PointEventService}.
+ *
+ * <p>Verifies event validation, creation, updating, and not-found behavior
+ * using a mocked repository without requiring a MySQL database connection.</p>
+ */
 class PointEventServiceTest {
 
     private PointEventRepository repository;
