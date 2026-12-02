@@ -2,7 +2,7 @@ package com.group3.learningcommonsproject.controller;
 
 import com.group3.learningcommonsproject.dto.PointReversalRequest;
 import com.group3.learningcommonsproject.dto.PointReversalResponse;
-import com.group3.learningcommonsproject.services.PointReversalService;
+import com.group3.learningcommonsproject.service.PointReversalService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 

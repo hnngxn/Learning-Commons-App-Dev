@@ -1,7 +1,7 @@
 package com.group3.learningcommonsproject.controller;
 
 import com.group3.learningcommonsproject.dto.SemesterPointResetResponse;
-import com.group3.learningcommonsproject.services.SemesterPointResetService;
+import com.group3.learningcommonsproject.service.SemesterPointResetService;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;

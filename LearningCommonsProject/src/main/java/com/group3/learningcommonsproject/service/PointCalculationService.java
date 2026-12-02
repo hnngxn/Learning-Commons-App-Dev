@@ -1,4 +1,4 @@
-package com.group3.learningcommonsproject.services;
+package com.group3.learningcommonsproject.service;
 
 import com.group3.learningcommonsproject.entity.PointEvent;
 import org.springframework.http.HttpStatus;

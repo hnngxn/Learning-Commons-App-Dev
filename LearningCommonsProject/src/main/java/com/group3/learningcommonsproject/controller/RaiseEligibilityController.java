@@ -1,7 +1,7 @@
 package com.group3.learningcommonsproject.controller;
 
 import com.group3.learningcommonsproject.dto.RaiseEligibilityResponse;
-import com.group3.learningcommonsproject.services.RaiseEligibilityService;
+import com.group3.learningcommonsproject.service.RaiseEligibilityService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;

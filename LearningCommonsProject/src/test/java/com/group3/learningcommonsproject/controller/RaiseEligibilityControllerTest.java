@@ -1,7 +1,7 @@
 package com.group3.learningcommonsproject.controller;
 
 import com.group3.learningcommonsproject.dto.RaiseEligibilityResponse;
-import com.group3.learningcommonsproject.services.RaiseEligibilityService;
+import com.group3.learningcommonsproject.service.RaiseEligibilityService;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;

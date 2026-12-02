@@ -1,4 +1,4 @@
-package com.group3.learningcommonsproject.services;
+package com.group3.learningcommonsproject.service;
 
 import com.group3.learningcommonsproject.dto.RaiseEligibilityResponse;
 import com.group3.learningcommonsproject.repository.StaffInfoRepository;
