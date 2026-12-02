@@ -1,5 +1,10 @@
 # Integration rehearsal branch
 
+**Latest update (December 1):** live reversal and reset pages, 117 passing tests,
+Javadoc and current PR structure are in the [final feature review](docs/saurav-final-review.md).
+The [training guide](docs/training-guide.md) and [process sheet](docs/process-sheet.md)
+now use the verified button names and screenshots.
+
 This branch combines staff, programs, and point workflows for team review.
 Use a **fresh disposable database**; its proposed migration sequence is not an
 upgrade for existing feature-branch databases. Start with the

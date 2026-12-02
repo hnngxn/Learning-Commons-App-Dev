@@ -1,5 +1,11 @@
 # Staff and points integration rehearsal
 
+**December 1 update:** current main is merged into this branch, and the connected
+reversal/reset pages, Javadoc and 117-test build are documented in
+[saurav-final-review.md](saurav-final-review.md). The source snapshots and MySQL
+evidence below describe the November integration rehearsal. The fresh-database
+restriction still applies.
+
 This branch is a review proposal based on `Staff_Information`, not an approved
 upgrade for an existing database. Use a fresh disposable database. Do not merge
 this alongside all source PRs without reconciling their overlapping changes.
