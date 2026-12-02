@@ -1,6 +1,8 @@
 # Saurav's final feature review — December 1, 2026
 
 The latest team request was to finish the reversal/reset pages and add Javadoc.
+For a shorter commit-by-commit walkthrough, start with the
+[PR #71 review map](pr71-review-map.md).
 These updates are on draft PR #71 (`saurav/integration-staff-points-review` →
 `main`). No PR or issue was automatically merged, closed or reopened.
 
