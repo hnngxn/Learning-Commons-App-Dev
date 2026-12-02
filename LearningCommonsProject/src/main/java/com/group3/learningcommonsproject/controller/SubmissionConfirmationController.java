@@ -9,15 +9,24 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.server.ResponseStatusException;
 
+/** Displays a saved entry receipt without submitting another point adjustment. */
 @Controller
 public class SubmissionConfirmationController {
 
     private final EventLogRepository eventLogs;
 
+    /**
+     * @param eventLogs saved point entries
+     */
     public SubmissionConfirmationController(EventLogRepository eventLogs) {
         this.eventLogs = eventLogs;
     }
 
+    /**
+     * @param id saved entry identifier
+     * @param model detached receipt display attributes
+     * @return saved confirmation template
+     */
     @GetMapping("/entries/{id}")
     @Transactional(readOnly = true)
     public String confirmation(

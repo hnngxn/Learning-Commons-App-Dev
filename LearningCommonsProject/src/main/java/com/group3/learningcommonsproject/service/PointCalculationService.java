@@ -5,9 +5,17 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+/** Validates positive input against an event range and returns its signed point adjustment. */
 @Service
 public class PointCalculationService {
 
+    /**
+     * Validates the input and event configuration before assigning the category's sign.
+     * @param event configured Bonus or Infraction event
+     * @param enteredPoints positive whole-number magnitude supplied by the user
+     * @return signed adjustment within the configured range
+     * @throws ResponseStatusException for invalid input (400) or event configuration (409)
+     */
     public int calculatePointsApplied(PointEvent event, Integer enteredPoints) {
         if (event == null || enteredPoints == null || enteredPoints <= 0) {
             throw new ResponseStatusException(

@@ -7,6 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+/** Reads staff at or above the 125-point threshold; this lookup does not send notifications. */
 @Service
 public class RaiseEligibilityService {
 
@@ -14,10 +15,16 @@ public class RaiseEligibilityService {
 
     private final StaffInfoRepository staffRepository;
 
+    /**
+     * @param staffRepository shared staff persistence
+     */
     public RaiseEligibilityService(StaffInfoRepository staffRepository) {
         this.staffRepository = staffRepository;
     }
 
+    /**
+     * @return eligible staff ordered by balance descending, then staff ID
+     */
     @Transactional(readOnly = true)
     public List<RaiseEligibilityResponse> getEligibleStaff() {
         return staffRepository

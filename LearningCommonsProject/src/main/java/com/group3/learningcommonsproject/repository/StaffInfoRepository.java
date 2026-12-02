@@ -9,10 +9,17 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 import java.util.Optional;
 
+/** Shared staff persistence for program filters, eligibility queries and locked point updates. */
 public interface StaffInfoRepository extends JpaRepository<StaffInfo, Long> {
+    /** @param programId program identifier
+     * @return staff assigned to the program */
     List<StaffInfo> findByPrograms_Id(Long programId);
+    /** @param minimumPoints inclusive eligibility threshold
+     * @return qualifying staff ordered by balance descending then ID */
     List<StaffInfo> findByCurrentPointsGreaterThanEqualOrderByCurrentPointsDescIdAsc(Integer minimumPoints);
 
+    /** @param id staff identifier
+     * @return staff row locked before changing its point balance */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select s from StaffInfo s where s.id = :id")
     Optional<StaffInfo> findByIdForUpdate(@Param("id") Long id);

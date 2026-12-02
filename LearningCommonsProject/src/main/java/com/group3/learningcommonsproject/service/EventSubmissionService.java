@@ -12,6 +12,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.UUID;
 
+/** Saves a point entry and its staff balance atomically, retaining a unique submission token and receipt snapshots. */
 @Service
 public class EventSubmissionService {
 
@@ -20,6 +21,12 @@ public class EventSubmissionService {
     private final EventLogRepository eventLogs;
     private final PointCalculationService calculator;
 
+    /**
+     * @param staff staff lookup and balance lock
+     * @param pointEvents event definitions
+     * @param eventLogs original entry persistence
+     * @param calculator signed adjustment validator
+     */
     public EventSubmissionService(
             StaffInfoRepository staff,
             PointEventRepository pointEvents,
@@ -32,6 +39,13 @@ public class EventSubmissionService {
         this.calculator = calculator;
     }
 
+    /**
+     * Locks the staff row, validates the draft and saves the entry plus updated balance in one transaction.
+     * @param request reviewed entry fields
+     * @param token canonical UUID used to reject an already-saved submission
+     * @return saved event-log identifier
+     * @throws ResponseStatusException for invalid input, a missing resource or a conflicting submission/balance
+     */
     @Transactional
     public Long submit(EventSubmissionRequest request, String token) {
         if (request == null

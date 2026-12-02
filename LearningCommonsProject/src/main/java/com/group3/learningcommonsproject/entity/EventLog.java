@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import com.group3.learningcommonsproject.entity.StaffInfo;
 import com.group3.learningcommonsproject.entity.PointEvent;
 
+/** Original signed point entry with immutable-at-entry receipt snapshots and a unique submission token. */
 @Entity
 @Table(name = "Event_Log")
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor

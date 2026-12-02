@@ -7,6 +7,7 @@ import lombok.Setter;
 
 import java.time.Instant;
 
+/** Audit record linking one original event to its signed reversal offset and reason. */
 @Entity
 @Table(name = "point_reversals")
 @Getter
@@ -35,6 +36,9 @@ public class PointReversal {
     @Column(name = "reversed_at", nullable = false)
     private Instant reversedAt;
 
+    /**
+     * Assigns the audit timestamp when a new reversal has no explicit creation time.
+     */
     @PrePersist
     protected void setReversalTime() {
         if (reversedAt == null) {

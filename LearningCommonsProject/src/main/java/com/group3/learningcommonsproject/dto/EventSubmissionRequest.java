@@ -2,6 +2,16 @@ package com.group3.learningcommonsproject.dto;
 
 import java.time.LocalDate;
 
+/**
+ * Reviewed entry fields; point sign is assigned by the event category.
+ *
+ * @param staffId selected staff identifier
+ * @param pointEventId selected event identifier
+ * @param points positive entered magnitude
+ * @param eventDate date of the event
+ * @param comments additional details, required for infractions
+ * @param enteredBy person recording the entry
+ */
 public record EventSubmissionRequest(
         Long staffId,
         Long pointEventId,

@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/** Per-employee reset history preserving both the previous balance and the new starting balance. */
 @Entity
 @Table(
         name = "semester_point_reset_entries",

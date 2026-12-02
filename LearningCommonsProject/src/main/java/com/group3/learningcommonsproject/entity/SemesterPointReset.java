@@ -7,6 +7,7 @@ import lombok.Setter;
 
 import java.time.Instant;
 
+/** Unique semester reset header grouping the employee balance audit rows. */
 @Entity
 @Table(
         name = "semester_point_resets",
@@ -33,6 +34,9 @@ public class SemesterPointReset {
     @Column(name = "reset_at", nullable = false)
     private Instant resetAt;
 
+    /**
+     * Assigns the reset timestamp when a new semester header is first persisted.
+     */
     @PrePersist
     protected void setResetTime() {
         if (resetAt == null) {

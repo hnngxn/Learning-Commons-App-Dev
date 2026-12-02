@@ -8,16 +8,23 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+/** Returns staff who meet the raise-point threshold without triggering email delivery. */
 @RestController
 @RequestMapping("/api/raise-eligibility")
 public class RaiseEligibilityController {
 
     private final RaiseEligibilityService service;
 
+    /**
+     * @param service threshold lookup operation
+     */
     public RaiseEligibilityController(RaiseEligibilityService service) {
         this.service = service;
     }
 
+    /**
+     * @return staff at or above 125 points, ordered by balance then identifier
+     */
     @GetMapping
     public List<RaiseEligibilityResponse> getEligibleStaff() {
         return service.getEligibleStaff();

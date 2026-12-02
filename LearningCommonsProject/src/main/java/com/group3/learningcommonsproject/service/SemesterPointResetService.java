@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 
+/** Resets an explicit continuing roster once per semester and records the previous and starting balances atomically. */
 @Service
 public class SemesterPointResetService {
 
@@ -24,6 +25,11 @@ public class SemesterPointResetService {
     private final SemesterPointResetEntryRepository entries;
     private final StaffInfoRepository staff;
 
+    /**
+     * @param resets unique semester headers
+     * @param entries per-staff balance audit rows
+     * @param staff shared staff lookup and balance locks
+     */
     public SemesterPointResetService(
             SemesterPointResetRepository resets,
             SemesterPointResetEntryRepository entries,
@@ -34,6 +40,13 @@ public class SemesterPointResetService {
         this.staff = staff;
     }
 
+    /**
+     * Validates the full selection before updating balances, acquiring staff locks in ID order.
+     * Staff absent from the request are untouched. Any failure rolls back the header, history and balances.
+     * @param request semester and explicit NEW or RETURNING roster
+     * @return saved header and before/after balances
+     * @throws ResponseStatusException for invalid selections, missing staff or an already-reset semester
+     */
     @Transactional
     public SemesterPointResetResponse reset(
             SemesterPointResetRequest request
@@ -152,6 +165,9 @@ public class SemesterPointResetService {
         );
     }
 
+    /**
+     * @return consistent conflict response for a semester that was already reset
+     */
     private ResponseStatusException alreadyReset() {
         return new ResponseStatusException(
                 HttpStatus.CONFLICT,

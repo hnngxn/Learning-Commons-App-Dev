@@ -20,6 +20,7 @@ import java.time.LocalDate;
 import java.util.Objects;
 import java.util.UUID;
 
+/** Serves the entry form, read-only review and session-bound submission flow. */
 @Controller
 public class EventEntryController {
 
@@ -28,6 +29,12 @@ public class EventEntryController {
     private final PointCalculationService calculator;
     private final EventSubmissionService submissionService;
 
+    /**
+     * @param staff current staff roster
+     * @param pointEvents selectable event definitions
+     * @param calculator signed adjustment validator
+     * @param submissionService transactional entry persistence
+     */
     public EventEntryController(
             StaffInfoRepository staff,
             PointEventRepository pointEvents,
@@ -40,18 +47,36 @@ public class EventEntryController {
         this.submissionService = submissionService;
     }
 
+    /**
+     * Session-bound reviewed request and its unique submission token.
+     *
+     * @param request validated entry values
+     * @param token UUID authorizing submission of this review
+     */
     public record SubmissionDraft(
             EventSubmissionRequest request,
             String token
     ) {
     }
 
+    /**
+     * Session reference used to redirect a repeated completed submission.
+     *
+     * @param token completed draft token
+     * @param eventLogId saved receipt identifier
+     */
     public record CompletedSubmission(
             String token,
             Long eventLogId
     ) {
     }
 
+    /**
+     * Shows active event options and optionally preselects the previous staff member.
+     * @param staffId optional preselected staff identifier
+     * @param model form options
+     * @return entry form template
+     */
     @GetMapping("/entries/new")
     public String newEntry(
             @RequestParam(name = "staff", required = false) Long staffId,
@@ -63,6 +88,18 @@ public class EventEntryController {
         return "entry-form";
     }
 
+    /**
+     * Validates entered details and stores a session draft without changing any balance.
+     * @param staffId selected staff identifier
+     * @param pointEventId selected active event identifier
+     * @param points positive entered magnitude
+     * @param eventDate event date
+     * @param comments required explanation for infractions, optional for bonuses
+     * @param enteredBy person recording the entry
+     * @param session browser session holding the review draft
+     * @param model calculated review attributes
+     * @return review template
+     */
     @PostMapping("/entries/review")
     public String review(
             @RequestParam("staffId") Long staffId,
@@ -161,6 +198,12 @@ public class EventEntryController {
         return "entry-review";
     }
 
+    /**
+     * Restores the draft values for editing; an expired draft returns to a new form.
+     * @param session browser session holding the review draft
+     * @param model preserved form values and options
+     * @return form template or new-entry redirect
+     */
     @GetMapping("/entries/edit")
     public String edit(HttpSession session, Model model) {
         var draft = (SubmissionDraft)
@@ -177,6 +220,12 @@ public class EventEntryController {
         return "entry-form";
     }
 
+    /**
+     * Submits only the current session draft and redirects repeated completed tokens to their receipt.
+     * @param token UUID belonging to the reviewed draft
+     * @param session browser session holding draft and completion references
+     * @return saved receipt redirect
+     */
     @PostMapping("/entries")
     public String submit(
             @RequestParam("token") String token,
@@ -213,6 +262,9 @@ public class EventEntryController {
         }
     }
 
+    /**
+     * @param model receives staff and active event options
+     */
     private void loadOptions(Model model) {
         model.addAttribute(
                 "staffMembers",
