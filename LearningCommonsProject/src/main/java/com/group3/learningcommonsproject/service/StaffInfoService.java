@@ -43,7 +43,7 @@ public class StaffInfoService {
     public StaffInfoDto updateStaffInfo(Long id, StaffInfoDto data) {
         if (data == null) throw new BadRequest("Nothing Exists!");
 
-        var staffInfo = staffInfoRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException());
+        var staffInfo = staffInfoRepository.findById(id).orElseThrow(ResourceNotFoundException::new);
         staffInfoMapper.update(data, staffInfo);
         staffInfoRepository.save(staffInfo);
         return staffInfoMapper.toDto(staffInfo);
@@ -52,7 +52,7 @@ public class StaffInfoService {
     @Transactional
     public void deleteStaffInfo(Long id) {
         var staffInfo = staffInfoRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException());
+                .orElseThrow(ResourceNotFoundException::new);
 
         staffInfoRepository.delete(staffInfo);
     }
