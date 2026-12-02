@@ -28,7 +28,7 @@ public class StaffInfoService {
                 staffInfo.getEmail().isBlank() ||
                 staffInfo.getPosition1() == null ||
                 staffInfo.getSupervisor1() == null ||
-                staffInfo.getCurrentPoints() == 0) {
+                staffInfo.getCurrentPoints() == null) {
             throw new BadRequest("Make sure all fields except position 2 and supervisor 2 are filled in!");
         }
         //endregion
