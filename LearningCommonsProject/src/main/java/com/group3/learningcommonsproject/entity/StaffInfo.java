@@ -36,8 +36,6 @@ public class StaffInfo {
     @Column(name = "Supervisor_2")
     private String supervisor2;
 
-    @Column(name = "Current_Points")
-    private Integer currentPoints;
     @Column(nullable = false, name = "Current_Points")
     private Integer currentPoints;
 
