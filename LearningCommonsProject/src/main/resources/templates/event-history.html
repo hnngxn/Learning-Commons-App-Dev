@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Event history</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/points-admin.css}">
+</head>
+<body class="points-admin">
+<header class="topbar">
+    <a class="back" th:href="@{/}">‹</a>
+    <span class="brand"><b>Learning</b> Commons</span>
+    <span class="crumb">STAFF POINTS · EVENT HISTORY</span>
+</header>
+
+<main class="page">
+    <div class="page-head">
+        <div>
+            <h1>Event history</h1>
+            <p class="muted">Past point entries logged across staff and point events.</p>
+        </div>
+        <a class="btn btn-primary" th:href="@{/entries/new}">+ Start new entry</a>
+    </div>
+
+    <p class="muted" th:if="${#lists.isEmpty(eventLogs)}">No event log entries found yet.</p>
+
+    <div class="table-scroll"><table class="table" th:unless="${#lists.isEmpty(eventLogs)}">
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Date</th>
+            <th>Point Event ID</th>
+            <th>Staff ID</th>
+            <th>Points Applied</th>
+            <th>Comments</th>
+            <th>Action</th>
+        </tr>
+        </thead>
+        <tbody>
+        <th:block th:each="entry : ${eventLogs}">
+        <tr>
+            <td th:text="${entry.id}">1</td>
+            <td th:text="${entry.eventDate}">2026-11-24</td>
+            <td th:text="${entry.pointEventId}">1</td>
+            <td th:text="${entry.staffId != null ? entry.staffId : '—'}">—</td>
+            <td><span th:class="${reversals.containsKey(entry.id) ? 'reversed-points' : ''}" th:text="${entry.pointsApplied > 0 ? '+' + entry.pointsApplied : entry.pointsApplied}">10</span> <span th:if="${reversals.containsKey(entry.id)}" class="badge badge-inactive">REVERSED</span></td>
+            <td th:text="${entry.comments != null ? entry.comments : ''}">Sample comment</td>
+            <td><a th:unless="${reversals.containsKey(entry.id)}" th:href="@{/admin/reverse/{id}(id=${entry.id})}" th:attr="aria-label=|Reverse entry PE-${entry.id}|">Reverse</a><span th:if="${reversals.containsKey(entry.id)}">Already reversed</span></td>
+        </tr>
+        <tr th:if="${reversals.containsKey(entry.id)}" class="offset-row">
+            <td th:text="|Reversal of PE-${entry.id}|"></td>
+            <td th:text="${reversals[entry.id].reversedAt}"></td>
+            <td th:text="${entry.pointEventId}"></td><td th:text="${entry.staffId}"></td>
+            <td><strong th:text="${reversals[entry.id].points > 0 ? '+' + reversals[entry.id].points : reversals[entry.id].points}"></strong> <span class="badge badge-inactive">REVERSAL</span></td>
+            <td th:text="${reversals[entry.id].reason}"></td><td></td>
+        </tr>
+        </th:block>
+        </tbody>
+    </table></div>
+</main>
+</body>
+</html>

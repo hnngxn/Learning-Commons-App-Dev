@@ -131,6 +131,7 @@
     </p>
 
     <nav aria-label="Next actions">
+        <a th:href="@{/history}">View event history</a>
         <a class="primary" th:href="@{/}">Back to home</a>
         <a th:href="@{/entries/new(staff=${staffId})}"
            th:text="|Enter another for ${staffName}|">
