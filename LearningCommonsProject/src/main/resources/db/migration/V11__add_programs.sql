@@ -23,3 +23,8 @@ INSERT INTO programs (program_name) VALUES
 ('Supplemental Instruction'),
 ('Peer Tutoring');
 
+INSERT INTO staff_programs (staff_id, program_id)
+SELECT s.id, p.id
+FROM staff_information s
+         JOIN (SELECT id, ROW_NUMBER() OVER (ORDER BY id) - 1 AS n FROM programs) p
+              ON p.n = MOD(s.id, 10);
