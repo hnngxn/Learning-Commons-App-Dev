@@ -1,0 +1,55 @@
+.points-admin .page > .muted { margin-bottom: 24px; }
+.points-admin .notice { margin-top: 18px; }
+.points-admin .field select, .points-admin .field textarea { font: inherit; padding: 10px 12px; border: 1px solid #8d8d8b; background: white; }
+.points-admin .field select { min-height: 44px; }
+.points-admin .field input[readonly] { background: #f0f0ef; color: #5c5c5c; }
+.points-admin .field textarea { width: 100%; resize: vertical; }
+.points-admin button:disabled { cursor: not-allowed; opacity: .55; }
+.points-admin :focus-visible { outline: 3px solid #215e9c; outline-offset: 3px; }
+.points-admin .reset-toolbar { display: grid; grid-template-columns: 1.3fr 1fr .6fr 1.6fr; gap: 24px; margin-bottom: 18px; align-items: end; }
+.points-admin .starting-balances p { background: #f7f7f6; border: 1px solid #d6d6d4; padding: 12px; margin: 0; min-height: 44px; }
+.points-admin .reset-filters { flex-wrap: wrap; }
+.points-admin .clear-link { background: none; border: 0; text-decoration: underline; font: inherit; cursor: pointer; min-height: 44px; }
+.points-admin .table-scroll { position: relative; overflow-x: auto; margin-top: 18px; }
+.points-admin .table tbody th { background: white; color: #1a1a1a; font: inherit; letter-spacing: normal; text-align: left; padding: 12px 16px; border-bottom: 1px solid #ebebe9; }
+.points-admin .reset-roster { min-width: 900px; }
+.points-admin .reset-roster small { display: block; margin-top: 4px; }
+.points-admin .roster-choices { display: flex; flex-wrap: wrap; gap: 12px; border: 0; margin: 0; padding: 0; }
+.points-admin .roster-choices label { white-space: nowrap; display: inline-flex; gap: 6px; align-items: center; }
+.points-admin input[type=radio] { accent-color: #1a1a1a; width: 18px; height: 18px; }
+.points-admin .reset-actions { justify-content: flex-end; margin-top: 32px; }
+.points-admin dialog { max-width: 580px; width: calc(100% - 32px); border: 1px solid #1a1a1a; padding: 28px; }
+.points-admin dialog::backdrop { background: rgb(0 0 0 / 45%); }
+.points-admin dialog h2, .points-admin .saved-reversal h2 { margin-top: 0; font-size: 21px; }
+.points-admin dialog .actions { justify-content: flex-end; }
+.points-admin .reversal-details, .points-admin .reversal-form { max-width: 950px; }
+.points-admin .entry-details { display: grid; grid-template-columns: 220px 1fr; border: 1px solid #d6d6d4; margin: 0 0 20px; }
+.points-admin .entry-details dt, .points-admin .entry-details dd { padding: 12px 18px; margin: 0; border-bottom: 1px solid #ebebe9; overflow-wrap: anywhere; }
+.points-admin .entry-details dt { color: #5c5c5c; }
+.points-admin .balance-preview { display: flex; gap: 24px; align-items: center; padding: 20px; border: 1px solid #d6d6d4; background: #f7f7f6; margin: 24px 0 12px; }
+.points-admin .balance-preview div { display: flex; flex-direction: column; gap: 6px; }
+.points-admin .balance-preview strong { font-size: 24px; }
+.points-admin .reversal-form .actions { margin-top: 24px; }
+.points-admin .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.points-admin [hidden] { display: none !important; }
+@media (max-width: 800px) {
+    .points-admin .topbar { padding: 0 18px; gap: 12px; }
+    .points-admin .topbar .brand { font-size: 21px; }
+    .points-admin .topbar .crumb { display: none; }
+    .points-admin .page { padding: 24px 18px; }
+    .points-admin .reset-toolbar { grid-template-columns: 1fr 1fr; gap: 16px; }
+    .points-admin .reset-toolbar > * { min-width: 0; }
+    .points-admin .reset-toolbar input { width: 100%; min-width: 0; }
+    .points-admin .entry-details { grid-template-columns: 130px 1fr; }
+    .points-admin .actions { flex-wrap: wrap; }
+    .points-admin .balance-preview { flex-wrap: wrap; }
+}
+
+.points-admin .reversed-points { text-decoration: line-through; }
+.points-admin .offset-row { background: #f7f7f6; }
+
+/* Entry flow: new entry, review, confirmation */
+.points-admin .field > label { font-size: 14px; font-weight: 600; }
+.points-admin .field small { color: #5c5c5c; font-size: 13px; }
+.points-admin .field input[type=date] { height: 44px; border: 1px solid #8d8d8b; padding: 0 12px; font-size: 15px; background: #fff; }
+.points-admin .notice.warning { background: #fff4d9; border-left: 4px solid #a66a00; max-width: 950px; }

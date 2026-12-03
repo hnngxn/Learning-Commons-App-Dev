@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Review entry | LC Points</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/points-admin.css}">
+</head>
+<body class="points-admin">
+<header class="topbar">
+    <a class="back" th:href="@{/entries/edit}" aria-label="Back">‹</a>
+    <span class="brand"><b>Learning</b> Commons</span>
+    <span class="crumb">STAFF POINTS · REVIEW</span>
+</header>
+
+<main class="page">
+    <h1>Check before submitting</h1>
+    <p class="muted">Nothing has been saved yet.</p>
+
+    <section class="reversal-details" aria-label="Entry review">
+        <dl class="entry-details">
+            <dt>Staff member</dt>
+            <dd th:text="${staffName}"></dd>
+
+            <dt>Position</dt>
+            <dd th:text="${position}"></dd>
+
+            <dt>Supervisor of staff</dt>
+            <dd th:text="${supervisor}"></dd>
+
+            <dt>Entered by</dt>
+            <dd th:text="${draft.request.enteredBy}"></dd>
+
+            <dt>Event</dt>
+            <dd th:text="|${eventType}: ${eventName}|"></dd>
+
+            <dt>Points</dt>
+            <dd th:text="${pointsApplied > 0
+                ? '+' + pointsApplied : pointsApplied}"></dd>
+
+            <dt>Event date</dt>
+            <dd th:text="${draft.request.eventDate}"></dd>
+
+            <dt>Additional details</dt>
+            <dd th:text="${#strings.isEmpty(draft.request.comments)
+                ? 'None' : draft.request.comments}"></dd>
+
+            <dt>Estimated total</dt>
+            <dd>
+                <strong th:text="${projectedBalance}"></strong>
+                <span th:text="| · currently ${currentBalance}|"></span>
+            </dd>
+        </dl>
+    </section>
+
+    <p class="muted">
+        The total is recalculated when you submit because other entries
+        may change the employee’s balance.
+    </p>
+
+    <p class="notice warning">
+        Email notifications are not connected to this submission flow.
+    </p>
+
+    <form id="submit-form" method="post" th:action="@{/entries}">
+        <input type="hidden" name="token" th:value="${draft.token}">
+        <div class="actions">
+            <a class="btn btn-secondary" th:href="@{/entries/edit}">Back</a>
+            <button class="btn btn-primary" id="submit-button" type="submit">Submit entry</button>
+        </div>
+    </form>
+</main>
+
+<script>
+    document.getElementById("submit-form").addEventListener("submit", () => {
+        const button = document.getElementById("submit-button");
+        button.disabled = true;
+        button.textContent = "Submitting…";
+    });
+
+    window.addEventListener("pageshow", () => {
+        const button = document.getElementById("submit-button");
+        button.disabled = false;
+        button.textContent = "Submit entry";
+    });
+</script>
+</body>
+</html>

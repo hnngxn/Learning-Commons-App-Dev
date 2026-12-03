@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Entry submitted | LC Points</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/points-admin.css}">
+</head>
+<body class="points-admin">
+<header class="topbar">
+    <a class="back" th:href="@{/}" aria-label="Back">‹</a>
+    <span class="brand"><b>Learning</b> Commons</span>
+    <span class="crumb">STAFF POINTS · SUBMITTED</span>
+</header>
+
+<main class="page">
+    <h1>Entry submitted</h1>
+    <p class="notice success" role="status">Your point entry has been saved.</p>
+
+    <section class="reversal-details" aria-label="Saved entry details">
+        <dl class="entry-details">
+            <dt>Record ID</dt>
+            <dd th:text="|PE-${entry.id}|">PE-2041</dd>
+
+            <dt>Staff member</dt>
+            <dd th:text="${staffName}">Staff name</dd>
+
+            <dt>Event</dt>
+            <dd th:text="|${eventType}: ${eventName}|">Event</dd>
+
+            <dt>Points</dt>
+            <dd th:text="${entry.pointsApplied > 0
+                ? '+' + entry.pointsApplied : entry.pointsApplied}">−10</dd>
+
+            <dt>Position</dt>
+            <dd th:text="${entry.positionAtEntry != null
+                ? entry.positionAtEntry : 'Not recorded'}">Tutor</dd>
+
+            <dt>Supervisor</dt>
+            <dd th:text="${entry.supervisorAtEntry != null
+                ? entry.supervisorAtEntry : 'Not recorded'}">Supervisor</dd>
+
+            <dt>Entered by</dt>
+            <dd th:text="${entry.enteredBy != null
+                ? entry.enteredBy : 'Not recorded'}">Entered by</dd>
+
+            <dt>Event date</dt>
+            <dd th:text="${entry.eventDate}">2026-11-08</dd>
+
+            <dt>Total after submission</dt>
+            <dd>
+                <span th:text="${entry.balanceAfter != null
+                    ? entry.balanceAfter : 'Not recorded'}">105</span>
+                <small th:if="${entry.balanceAfter != null}">
+                    <span th:if="${entry.balanceAfter >= 125}">
+                        · At or above the 125-point raise threshold
+                    </span>
+                    <span th:if="${entry.balanceAfter < 125}"
+                          th:text="| ${125 - entry.balanceAfter} below the raise threshold|">
+                    </span>
+                </small>
+            </dd>
+
+            <dt>Additional details</dt>
+            <dd th:text="${entry.comments != null
+                and !#strings.isEmpty(entry.comments)
+                ? entry.comments : 'None'}">Details</dd>
+        </dl>
+    </section>
+
+    <p class="notice warning">
+        Email notifications are not connected to this submission flow.
+        No confirmation email has been sent by this feature.
+    </p>
+
+    <nav class="actions" aria-label="Next actions">
+        <a class="btn btn-secondary" th:href="@{/history}">View event history</a>
+        <a class="btn btn-primary" th:href="@{/}">Back to home</a>
+        <a class="btn btn-secondary" th:href="@{/entries/new(staff=${staffId})}"
+           th:text="|Enter another for ${staffName}|">
+            Enter another
+        </a>
+    </nav>
+</main>
+</body>
+</html>
