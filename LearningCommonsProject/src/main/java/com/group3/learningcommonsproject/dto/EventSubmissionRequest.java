@@ -19,7 +19,6 @@ public record EventSubmissionRequest(
         Integer points,
         LocalDate eventDate,
         String comments,
-        String enteredBy
         String enteredBy,
         String enteredByEmail
 ) {
