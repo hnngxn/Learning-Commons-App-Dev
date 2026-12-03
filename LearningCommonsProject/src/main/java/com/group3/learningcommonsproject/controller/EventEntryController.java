@@ -96,6 +96,7 @@ public class EventEntryController {
      * @param eventDate event date
      * @param comments required explanation for infractions, optional for bonuses
      * @param enteredBy person recording the entry
+     * @param enteredByEmail email of the person recording the entry
      * @param session browser session holding the review draft
      * @param model calculated review attributes
      * @return review template
@@ -109,15 +110,23 @@ public class EventEntryController {
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate eventDate,
             @RequestParam(name = "comments", defaultValue = "") String comments,
             @RequestParam("enteredBy") String enteredBy,
+            @RequestParam("enteredByEmail") String enteredByEmail,
             HttpSession session,
             Model model
     ) {
         if (staffId <= 0 || pointEventId <= 0
-                || enteredBy.isBlank() || enteredBy.length() > 255
-                || comments.length() > 255) {
+                || enteredBy.isBlank() || enteredBy.length() > 255 ||
+                !isValidEmail(enteredByEmail) || comments.length() > 255)  {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Provide valid staff, event, entered-by name, and details."
+            );
+        }
+
+        if (!isValidEmail(enteredByEmail)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Enter a valid submitter email address."
             );
         }
 
@@ -173,7 +182,8 @@ public class EventEntryController {
                 points,
                 eventDate,
                 comments.strip(),
-                enteredBy.strip()
+                enteredBy.strip(),
+                enteredByEmail.strip()
         );
 
         var draft = new SubmissionDraft(
@@ -259,6 +269,28 @@ public class EventEntryController {
             session.removeAttribute("submissionDraft");
 
             return "redirect:/entries/" + id;
+        }
+    }
+
+    /**
+     * Validates the format of a submitter's email address.
+     * Rejects null, blank, or excessively long values and checks that the
+     * address contains a single valid email address.
+     *
+     * @param value the email address entered by the submitter
+     * @return true if the email address has a valid format; false otherwise
+     */
+    private boolean isValidEmail(String value) {
+        if (value == null || value.isBlank() || value.strip().length() > 254) {
+            return false;
+        }
+
+        try {
+            var address = new jakarta.mail.internet.InternetAddress(value.strip());
+            address.validate();
+            return true;
+        } catch (jakarta.mail.internet.AddressException exception) {
+            return false;
         }
     }
 
