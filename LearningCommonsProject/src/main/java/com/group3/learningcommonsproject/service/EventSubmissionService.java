@@ -5,6 +5,7 @@ import com.group3.learningcommonsproject.entity.EventLog;
 import com.group3.learningcommonsproject.repository.StaffInfoRepository;
 import com.group3.learningcommonsproject.repository.EventLogRepository;
 import com.group3.learningcommonsproject.repository.PointEventRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,6 +22,7 @@ public class EventSubmissionService {
     private final PointEventRepository pointEvents;
     private final EventLogRepository eventLogs;
     private final PointCalculationService calculator;
+    private final ApplicationEventPublisher events;
 
     /**
      * @param staff staff lookup and balance lock
@@ -32,12 +34,14 @@ public class EventSubmissionService {
             StaffInfoRepository staff,
             PointEventRepository pointEvents,
             EventLogRepository eventLogs,
-            PointCalculationService calculator
+            PointCalculationService calculator,
+            ApplicationEventPublisher events
     ) {
         this.staff = staff;
         this.pointEvents = pointEvents;
         this.eventLogs = eventLogs;
         this.calculator = calculator;
+        this.events = events;
     }
 
     /**
