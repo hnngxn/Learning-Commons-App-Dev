@@ -12,8 +12,14 @@ CREATE TABLE IF NOT EXISTS staff_programs (
     );
 
 INSERT INTO programs (program_name) VALUES
-                                        ('Supplemental Instruction (SI)'),
-                                        ('Peer Tutoring'),
-                                        ('Academic Coaching'),
-                                        ('Math & Science Support Center (MASS)'),
-                                        ('Writing Center');
+('Academic Coaching'),
+('Success Skills Workshops'),
+('Academic Writing Center'),
+('Learning Assistants'),
+('Learning Communities'),
+('Math & Science Support Center'),
+('Supplemental Review Sessions'),
+('Content Review Sessions'),
+('Supplemental Instruction'),
+('Peer Tutoring');
+
