@@ -7,6 +7,7 @@ import com.group3.learningcommonsproject.entity.PointEvent;
 import com.group3.learningcommonsproject.repository.StaffInfoRepository;
 import com.group3.learningcommonsproject.repository.EventLogRepository;
 import com.group3.learningcommonsproject.repository.PointEventRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -26,9 +27,11 @@ class EventSubmissionServiceTest {
     private final StaffInfoRepository staff = mock(StaffInfoRepository.class);
     private final PointEventRepository events = mock(PointEventRepository.class);
     private final EventLogRepository logs = mock(EventLogRepository.class);
+    private final ApplicationEventPublisher eventPublisher =
+            mock(ApplicationEventPublisher.class);
 
     private final EventSubmissionService service = new EventSubmissionService(
-            staff, events, logs, new PointCalculationService()
+            staff, events, logs, new PointCalculationService(), eventPublisher
     );
 
     private final String token = UUID.randomUUID().toString();
@@ -56,7 +59,7 @@ class EventSubmissionServiceTest {
     private EventSubmissionRequest request(String comments) {
         return new EventSubmissionRequest(
                 1L, 2L, 5, LocalDate.now(),
-                comments, "Test Supervisor"
+                comments, "Test Supervisor", "example@example.com"
         );
     }
 
@@ -116,5 +119,47 @@ class EventSubmissionServiceTest {
         assertEquals(HttpStatus.BAD_REQUEST, error.getStatusCode());
         assertEquals(120, employee.getCurrentPoints());
         verify(logs, never()).saveAndFlush(any(EventLog.class));
+    }
+
+    @Test
+    void publishesEmailNotificationAfterSavingEntry() {
+        StaffInfo employee = employee();
+        employee.setFullName("Test Employee");
+        employee.setEmail("employee@example.com");
+
+        event("Bonus", 1, 10);
+
+        when(logs.saveAndFlush(any(EventLog.class))).thenAnswer(invocation -> {
+            EventLog saved = invocation.getArgument(0);
+            saved.setId(10L);
+            return saved;
+        });
+
+        EventSubmissionRequest request = new EventSubmissionRequest(
+                1L,
+                2L,
+                5,
+                LocalDate.now(),
+                "Test details",
+                "Test Supervisor",
+                "submitter@example.com"
+        );
+
+        assertEquals(10L, service.submit(request, token));
+
+        var captor =
+                org.mockito.ArgumentCaptor.forClass(PointEntrySubmitted.class);
+
+        verify(eventPublisher).publishEvent(captor.capture());
+
+        assertEquals(10L, captor.getValue().entryId());
+        assertEquals("submitter@example.com",
+                captor.getValue().submitterEmail());
+        assertEquals("employee@example.com",
+                captor.getValue().staffEmail());
+        assertEquals("Test Employee",
+                captor.getValue().staffName());
+        assertEquals(125,
+                employee.getCurrentPoints());
     }
 }
