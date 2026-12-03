@@ -79,11 +79,16 @@ public class StaffInfoService {
     }
 
     /**
-     * Returns all staff records in ascending order by the requested property.
-     *
-     * @param sortBy property to sort by; {@code employeeId} maps to the entity's {@code id}
-     * @return staff records as DTOs
+     * @param programId optional program filter; null includes all staff
+     * @return staff DTOs without exposing lazy program associations
      */
+    @Transactional
+    public List<StaffInfoDto> filterStaffByProgram(Long programId) {
+        var employees = programId == null ? staffInfoRepository.findAll()
+                : staffInfoRepository.findByPrograms_Id(programId);
+        return employees.stream().map(staffInfoMapper::toDto).toList();
+    }
+
     public List<StaffInfoDto> getAllStaffInfo(String sortBy) {
 
         String sortProperty = switch (sortBy) {

@@ -47,6 +47,11 @@ public class StaffInfoController {
         return staffInfoService.getAllStaffInfo(sortBy);
     }
 
+    @GetMapping("/filter")
+    public List<StaffInfoDto> filterStaffByProgram(@RequestParam(required = false) Long programId) {
+        return staffInfoService.filterStaffByProgram(programId);
+    }
+
     /**
      * Creates a staff record from a validated request.
      *

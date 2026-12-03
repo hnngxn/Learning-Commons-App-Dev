@@ -25,8 +25,11 @@ public interface StaffInfoMapper {
      * @param staffInfoDto DTO containing the source data
      * @return a new entity populated with the mapped fields
      */
+    // Staff details updates must preserve program memberships.
+    @Mapping(target = "programs", ignore = true)
     @Mapping(target = "id", ignore = true)
     StaffInfo toEntity(StaffInfoDto staffInfoDto);
+
 
     /**
      * Copies DTO fields onto an existing entity while retaining its identifier.
@@ -34,6 +37,8 @@ public interface StaffInfoMapper {
      * @param staffInfoDto DTO containing the source data
      * @param staffInfo entity to update
      */
+    // Staff details updates must preserve program memberships.
+    @Mapping(target = "programs", ignore = true)
     @Mapping(target = "id", ignore = true)
     void update(StaffInfoDto staffInfoDto, @MappingTarget StaffInfo staffInfo);
 }

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Reverse an entry | LC Points</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/points-admin.css}">
+</head>
+<body class="points-admin">
+<header class="topbar">
+    <a class="back" th:href="@{/history}" aria-label="Back to event history">‹</a>
+    <span class="brand"><b>Learning</b> Commons</span>
+    <span class="crumb">ADMIN · REVERSAL</span>
+</header>
+<main class="page">
+    <h1 th:text="${preview.reversed ? 'Entry reversed' : 'Reverse an entry'}">Reverse an entry</h1>
+    <p class="muted">The original entry stays in history. A separate reversal records the offset.</p>
+    <p th:if="${success}" class="notice success" role="status" th:text="${success}"></p>
+    <p th:if="${error}" class="notice error" role="alert" th:text="${error}"></p>
+    <p th:if="${!preview.reversed and preview.problem != null}" class="notice error" role="alert" th:text="${preview.problem}"></p>
+
+    <section class="reversal-details" aria-label="Original entry">
+        <dl class="entry-details">
+            <dt>Entry</dt><dd th:text="|PE-${preview.id} · ${preview.eventType}: ${preview.eventName}|"></dd>
+            <dt>Student</dt><dd><strong th:text="${preview.staffName}"></strong><span th:if="${!#strings.isEmpty(preview.programs)}" th:text="| · ${preview.programs}|"></span></dd>
+            <dt>Position</dt><dd th:text="${preview.position}"></dd>
+            <dt>Event date</dt><dd><span th:text="${preview.eventDate}"></span><span th:if="${preview.enteredBy != null}" th:text="| · entered by ${preview.enteredBy}|"></span></dd>
+            <dt>Original points</dt><dd th:text="${preview.originalPoints > 0 ? '+' + preview.originalPoints : preview.originalPoints}"></dd>
+            <dt th:text="${preview.reversed ? 'Recorded offset' : 'Offset to be added'}"></dt>
+            <dd><strong th:text="${preview.adjustment == null ? 'Unavailable' : (preview.adjustment > 0 ? '+' + preview.adjustment : preview.adjustment)}"></strong> <span class="badge badge-inactive">REVERSAL</span></dd>
+        </dl>
+    </section>
+
+    <section th:if="${preview.reversed}" class="reversal-details saved-reversal" aria-label="Saved reversal">
+        <h2>Saved reversal</h2>
+        <p th:text="${preview.reason}"></p>
+        <p>Current balance: <strong th:text="${preview.currentPoints}"></strong></p>
+        <p class="muted">This entry has already been reversed and cannot be reversed again.</p>
+        <a class="btn btn-primary" th:href="@{/history}">Back to event history</a>
+    </section>
+
+    <form th:unless="${preview.reversed}" class="reversal-form" method="post" th:action="@{/admin/reverse/{id}(id=${preview.id})}">
+        <label class="field" for="reason">
+            <span>Reason for reversal <em>· required</em></span>
+            <textarea id="reason" name="reason" rows="3" maxlength="255" required th:text="${reason}" aria-describedby="reason-help"></textarea>
+        </label>
+        <p id="reason-help" class="muted">Saved with the reversal audit record. Enter up to 255 characters.</p>
+        <div class="balance-preview" th:if="${preview.problem == null}">
+            <div><span class="muted">TOTAL NOW</span><strong th:text="${preview.currentPoints}"></strong></div>
+            <span aria-hidden="true">→</span>
+            <div><span class="muted">AFTER REVERSAL</span><strong th:text="${preview.projectedPoints}"></strong></div>
+            <span th:if="${preview.projectedPoints >= 125}" class="badge badge-raise">RAISE-ELIGIBLE</span>
+        </div>
+        <p class="muted">The balance is recalculated when you submit. Email notifications are not connected.</p>
+        <div class="actions">
+            <a class="btn btn-secondary" th:href="@{/history}">Cancel</a>
+            <button class="btn btn-primary" type="submit" th:disabled="${preview.problem != null}">Reverse this entry</button>
+        </div>
+    </form>
+</main>
+</body>
+</html>
