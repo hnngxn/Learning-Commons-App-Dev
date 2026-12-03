@@ -5,6 +5,8 @@ import org.springframework.stereotype.Controller;
 import com.group3.learningcommonsproject.repository.PointReversalRepository;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import com.group3.learningcommonsproject.repository.StaffInfoRepository;
+import com.group3.learningcommonsproject.repository.PointEventRepository;
 
 /** Event-history page from PR #72, extended with reversal navigation and audit rows. */
 @Controller
@@ -14,13 +16,22 @@ public class EventLogPageController {
 
     private final PointReversalRepository reversals;
 
+    private final StaffInfoRepository staffInfoRepository;
+
+    private final PointEventRepository pointEventRepository;
+
     /**
      * @param eventLogService ordered event history
      * @param reversals saved reversal audit records
+     * @param staffInfoRepository used to show staff names instead of IDs
+     * @param pointEventRepository used to show event names instead of IDs
      */
-    public EventLogPageController(EventLogService eventLogService, PointReversalRepository reversals) {
+    public EventLogPageController(EventLogService eventLogService, PointReversalRepository reversals,
+                                  StaffInfoRepository staffInfoRepository, PointEventRepository pointEventRepository) {
         this.eventLogService = eventLogService;
         this.reversals = reversals;
+        this.staffInfoRepository = staffInfoRepository;
+        this.pointEventRepository = pointEventRepository;
     }
 
     /**
@@ -34,6 +45,10 @@ public class EventLogPageController {
                 row -> row.getEventLog().getId(),
                 row -> new ReversalRow(row.getPointsAdjustment(), row.getReason(), row.getReversedAt())));
         model.addAttribute("reversals", saved);
+        model.addAttribute("staffNames", staffInfoRepository.findAll().stream().collect(
+                java.util.stream.Collectors.toMap(s -> s.getId(), s -> s.getFullName())));
+        model.addAttribute("eventNames", pointEventRepository.findAll().stream().collect(
+                java.util.stream.Collectors.toMap(e -> e.getId(), e -> e.getEventName())));
         return "event-history";
     }
     /**
