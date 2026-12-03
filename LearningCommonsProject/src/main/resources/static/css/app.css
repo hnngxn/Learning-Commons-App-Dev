@@ -69,3 +69,14 @@ h1 { font-size: 24px; margin: 0 0 4px; }
 .badge-good { background: #ececeb; color: #3a3a3a; }
 .badge-probation { background: #fdecee; color: #a8001a; }
 .badge-termination { background: #1a1a1a; color: #fff; }
+/* Bulk intake (07) */
+.bulk-filters .grow { flex: 1; }
+.bulk-filters .grow input[type=text] { width: 100%; }
+.bulk-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+.bulk-side { display: flex; flex-direction: column; gap: 16px; }
+.bulk-side .actions { justify-content: flex-end; margin-top: 24px; }
+.col-check { width: 44px; }
+.col-check input { width: 18px; height: 18px; accent-color: #1a1a1a; }
+.muted-cell { color: #5c5c5c; }
+.field select, .field input[type=date] { height: 44px; border: 1px solid #8d8d8b; padding: 0 12px; font-size: 15px; background: #fff; }
+.field textarea { border: 1px solid #8d8d8b; padding: 10px 12px; font-size: 15px; font-family: inherit; resize: vertical; }
