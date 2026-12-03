@@ -176,4 +176,10 @@
 </script>
 
 </body>
+<script>
+    const dateBox = document.getElementById('eventDate');
+    const past = new Date(); past.setDate(past.getDate() - 30);
+    dateBox.max = new Date().toLocaleDateString('en-CA');
+    dateBox.min = past.toLocaleDateString('en-CA');
+</script>
 </html>
