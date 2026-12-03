@@ -46,4 +46,10 @@ public class StaffInfo {
     /** Current point balance; may be absent in the database. */
     @Column(name = "Current_Points")
     private Integer currentPoints;
+
+
+    /** */
+    @Column(nullable = false)
+    private boolean emailVerified = false;
+
 }
