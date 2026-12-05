@@ -25,14 +25,6 @@
 
     <form class="filters" th:action="@{/admin/dashboard}" method="get">
         <label class="field">
-            <span>Program</span>
-            <select name="program">
-                <option value="">All</option>
-                <option th:each="p : ${programs}" th:value="${p.id}" th:text="${p.programName}"
-                        th:selected="${p.id == program}">Peer Tutoring</option>
-            </select>
-        </label>
-        <label class="field">
             <span>Search name</span>
             <input type="text" name="name" th:value="${name}" placeholder="Student name">
         </label>

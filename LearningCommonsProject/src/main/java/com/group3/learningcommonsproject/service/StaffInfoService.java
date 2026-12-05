@@ -53,17 +53,6 @@ public class StaffInfoService {
         staffInfoRepository.delete(staffInfo);
     }
 
-    /**
-     * @param programId optional program filter; null includes all staff
-     * @return staff DTOs without exposing lazy program associations
-     */
-    @Transactional
-    public List<StaffInfoDto> filterStaffByProgram(Long programId) {
-        var employees = programId == null ? staffInfoRepository.findAll()
-                : staffInfoRepository.findByPrograms_Id(programId);
-        return employees.stream().map(staffInfoMapper::toDto).toList();
-    }
-
     public List<StaffInfoDto> getAllStaffInfo(String sortBy) {
 
         String sortProperty = switch (sortBy) {
