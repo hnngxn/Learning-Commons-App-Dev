@@ -11,7 +11,7 @@ import java.time.LocalDate;
  * @param eventDate date of the event
  * @param comments additional details, required for infractions
  * @param enteredBy person recording the entry
- * @param enteredByEmail email address for the submitter's notification
+ * @param enteredByEmail optional fallback contact email when no staff account matches the submitter
  */
 public record EventSubmissionRequest(
         Long staffId,
