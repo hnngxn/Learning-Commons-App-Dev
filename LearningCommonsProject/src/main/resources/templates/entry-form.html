@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>New entry | LC Points</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            background: #f5f6f8;
+            color: #202b3c;
+            margin: 0;
+        }
+        main {
+            max-width: 680px;
+            margin: 40px auto;
+            padding: 24px;
+        }
+        form {
+            background: white;
+            padding: 24px;
+            border: 1px solid #dce2e9;
+            border-radius: 10px;
+        }
+        label {
+            display: block;
+            font-weight: 600;
+            margin-top: 20px;
+        }
+        input, select, textarea {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 10px;
+            margin-top: 8px;
+            font: inherit;
+        }
+        button {
+            margin-top: 24px;
+            padding: 12px 20px;
+            background: #214e79;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font: inherit;
+            cursor: pointer;
+        }
+        small {
+            display: block;
+            margin-top: 6px;
+        }
+        :focus-visible {
+            outline: 3px solid #a66a00;
+            outline-offset: 3px;
+        }
+    </style>
+</head>
+<body>
+<main>
+    <a th:href="@{/}">Learning Commons</a>
+    <h1>New point entry</h1>
+    <p>Complete the details, then review before submitting.</p>
+
+    <form method="post" th:action="@{/entries/review}">
+        <label for="staffId">Staff member</label>
+        <select id="staffId" name="staffId" required>
+            <option value="">Select a staff member</option>
+            <option th:each="person : ${staffMembers}"
+                    th:value="${person.id}"
+                    th:selected="${person.id == selectedStaffId}"
+                    th:text="|${person.fullName} - ${person.position1} (${person.email})|">
+            </option>
+        </select>
+
+        <label for="pointEventId">Bonus or infraction</label>
+        <select id="pointEventId" name="pointEventId" required>
+            <option value="">Select an event</option>
+            <option th:each="event : ${pointEvents}"
+                    th:value="${event.id}"
+                    th:selected="${form != null and event.id == form.pointEventId}"
+                    th:attr="data-min=${event.minPoints},
+                     data-max=${event.maxPoints},
+                     data-type=${event.eventType}"
+                    th:text="|${event.eventType}: ${event.eventName}|">
+            </option>
+        </select>
+
+        <label for="points">Point amount</label>
+        <input id="points" name="points" type="number"
+               min="1" max="2147483647" step="1"
+               th:value="${form != null ? form.points : null}"
+               aria-describedby="points-help"
+               required>
+
+        <small id="points-help">
+            Select an event to see the allowed point range.
+        </small>
+
+        <label for="eventDate">Event date</label>
+        <input id="eventDate" name="eventDate" type="date"
+               th:value="${form != null ? form.eventDate : null}"
+               required>
+
+        <label for="comments">Additional details</label>
+        <textarea id="comments" name="comments"
+                  maxlength="255" rows="4"
+                  aria-describedby="comments-help"
+                  th:text="${form != null ? form.comments : ''}"></textarea>
+        <small id="comments-help">
+            Required for infractions; optional for bonuses.
+        </small>
+
+        <label for="enteredBy">Entered by</label>
+        <input id="enteredBy" name="enteredBy"
+               type="text" maxlength="255"
+               th:value="${form != null ? form.enteredBy : null}"
+               aria-describedby="entered-by-help"
+               required>
+        <small id="entered-by-help">
+            Enter your name as it appears in your Learning Commons staff account.
+        </small>
+
+        <label for="enteredByEmail">Your email</label>
+        <input id="enteredByEmail"
+               name="enteredByEmail"
+               type="email"
+               maxlength="254"
+               autocomplete="email"
+               th:value="${form != null ? form.enteredByEmail : null}">
+        <small id="entered-by-email-help">
+            Optional. Your staff account email is used when your name matches a staff record.
+            Enter the email address associated with this submission.
+        </small>
+
+
+        <button type="submit">Review entry</button>
+    </form>
+</main>
+
+<script>
+    const eventSelect = document.getElementById('pointEventId');
+    const pointsInput = document.getElementById('points');
+    const pointsHelp = document.getElementById('points-help');
+
+    function updatePointLimits() {
+        const selectedOption =
+            eventSelect.options[eventSelect.selectedIndex];
+
+        if (!selectedOption.value) {
+            pointsInput.min = 1;
+            pointsInput.max = 2147483647;
+            pointsHelp.textContent =
+                'Select an event to see the allowed point range.';
+            return;
+        }
+
+        const min = Number(selectedOption.dataset.min);
+        const max = Number(selectedOption.dataset.max);
+        const type = selectedOption.dataset.type;
+
+        // Convert negative infraction ranges into positive input limits.
+        const inputMin = type === 'Infraction'
+            ? Math.abs(max)
+            : min;
+
+        const inputMax = type === 'Infraction'
+            ? Math.abs(min)
+            : max;
+
+        pointsInput.min = inputMin;
+        pointsInput.max = inputMax;
+
+        pointsHelp.textContent =
+            `Allowed points: ${inputMin} to ${inputMax}.`;
+
+        // Clear an existing value if it is outside the new event range.
+        if (pointsInput.value !== '') {
+            const value = Number(pointsInput.value);
+
+            if (value < inputMin || value > inputMax) {
+                pointsInput.value = '';
+            }
+        }
+    }
+
+    eventSelect.addEventListener('change', updatePointLimits);
+
+    // Initialize limits when the page loads, including when editing.
+    updatePointLimits();
+</script>
+
+</body>
+<script>
+    const dateBox = document.getElementById('eventDate');
+    const past = new Date(); past.setDate(past.getDate() - 30);
+    dateBox.max = new Date().toLocaleDateString('en-CA');
+    dateBox.min = past.toLocaleDateString('en-CA');
+</script>
+</html>
