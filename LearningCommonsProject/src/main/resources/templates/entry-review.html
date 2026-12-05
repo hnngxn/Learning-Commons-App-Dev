@@ -95,6 +95,13 @@
             <dd th:text="${#strings.isEmpty(draft.request.comments)
                 ? 'None' : draft.request.comments}"></dd>
 
+            <dt>Submitter email</dt>
+            <dd th:text="${draft.request.enteredByEmail != null
+                and !#strings.isEmpty(draft.request.enteredByEmail)
+                ? draft.request.enteredByEmail
+                : 'Staff account email will be used if available'}">
+            </dd>
+
             <dt>Estimated total</dt>
             <dd>
                 <strong th:text="${projectedBalance}"></strong>
@@ -109,7 +116,8 @@
     </p>
 
     <p class="notice">
-        Email notifications are not connected to this submission flow.
+        After you submit this entry, an email confirmation will be sent to the submitter and a
+        notification will be sent to the assigned supervisor, provided their email addresses are available.
     </p>
 
     <form id="submit-form" method="post" th:action="@{/entries}">

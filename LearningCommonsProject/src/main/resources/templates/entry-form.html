@@ -116,7 +116,7 @@
                aria-describedby="entered-by-help"
                required>
         <small id="entered-by-help">
-            Temporary name entry until supervisor selection is connected.
+            Enter your name as it appears in your Learning Commons staff account.
         </small>
 
         <label for="enteredByEmail">Your email</label>
@@ -125,8 +125,9 @@
                type="email"
                maxlength="254"
                autocomplete="email"
-               required>
+               th:value="${form != null ? form.enteredByEmail : null}">
         <small id="entered-by-email-help">
+            Optional. Your staff account email is used when your name matches a staff record.
             Enter the email address associated with this submission.
         </small>
 
