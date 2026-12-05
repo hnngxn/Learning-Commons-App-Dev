@@ -2,16 +2,17 @@ package com.group3.learningcommonsproject.service;
 
 import com.group3.learningcommonsproject.dto.EventSubmissionRequest;
 import com.group3.learningcommonsproject.entity.EventLog;
-import com.group3.learningcommonsproject.repository.StaffInfoRepository;
+import com.group3.learningcommonsproject.entity.StaffInfo;
 import com.group3.learningcommonsproject.repository.EventLogRepository;
 import com.group3.learningcommonsproject.repository.PointEventRepository;
+import com.group3.learningcommonsproject.repository.StaffInfoRepository;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import java.time.LocalDate;
-
+import java.util.List;
 import java.util.UUID;
 
 /** Saves a point entry and its staff balance atomically, retaining a unique submission token and receipt snapshots. */
@@ -148,6 +149,47 @@ public class EventSubmissionService {
 
         employee.setCurrentPoints(balanceAfter);
 
-        return eventLogs.saveAndFlush(log).getId();
+        EventLog saved = eventLogs.saveAndFlush(log);
+        var submitterMatches = staff.findByFullNameIgnoreCase(request.enteredBy().strip());
+        String submitterName = request.enteredBy().strip();
+        String submitterEmail = request.enteredByEmail() == null
+                ? "" : request.enteredByEmail().strip();
+        if (submitterMatches.size() == 1
+                && submitterMatches.get(0).getEmail() != null
+                && !submitterMatches.get(0).getEmail().isBlank()) {
+            submitterName = submitterMatches.get(0).getFullName();
+            submitterEmail = submitterMatches.get(0).getEmail();
+        }
+
+        String supervisorName = employee.getSupervisor1() == null
+                ? null : employee.getSupervisor1().strip();
+
+        var supervisorMatches = supervisorName == null || supervisorName.isBlank()
+                ? List.<StaffInfo>of()
+                : staff.findByFullNameIgnoreCase(supervisorName);
+
+        String supervisorEmail = supervisorMatches.size() == 1
+                && supervisorMatches.get(0).isEmailVerified()
+                && supervisorMatches.get(0).getEmail() != null
+                && !supervisorMatches.get(0).getEmail().isBlank()
+                ? supervisorMatches.get(0).getEmail().strip()
+                : null;
+
+        events.publishEvent(new PointEntrySubmitted(
+                saved.getId(),
+                submitterName,
+                submitterEmail,
+                supervisorName,
+                supervisorEmail,
+                employee.getFullName(),
+                event.getEventName(),
+                event.getEventType(),
+                applied,
+                request.eventDate(),
+                LocalDate.now(),
+                request.comments() == null ? "" : request.comments().strip()
+        ));
+
+        return saved.getId();
     }
 }
