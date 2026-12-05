@@ -96,7 +96,7 @@ public class EventEntryController {
      * @param eventDate event date
      * @param comments required explanation for infractions, optional for bonuses
      * @param enteredBy person recording the entry
-     * @param enteredByEmail email of the person recording the entry
+     * @param enteredByEmail optional contact email when the submitter has no staff account
      * @param session browser session holding the review draft
      * @param model calculated review attributes
      * @return review template
@@ -110,23 +110,17 @@ public class EventEntryController {
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate eventDate,
             @RequestParam(name = "comments", defaultValue = "") String comments,
             @RequestParam("enteredBy") String enteredBy,
-            @RequestParam("enteredByEmail") String enteredByEmail,
+            @RequestParam(name = "enteredByEmail", defaultValue = "") String enteredByEmail,
             HttpSession session,
             Model model
     ) {
         if (staffId <= 0 || pointEventId <= 0
                 || enteredBy.isBlank() || enteredBy.length() > 255 ||
-                !isValidEmail(enteredByEmail) || comments.length() > 255)  {
+                (!enteredByEmail.isBlank() && !isValidEmail(enteredByEmail))
+                || comments.length() > 255) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Provide valid staff, event, entered-by name, and details."
-            );
-        }
-
-        if (!isValidEmail(enteredByEmail)) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Enter a valid submitter email address."
             );
         }
 
@@ -273,11 +267,11 @@ public class EventEntryController {
     }
 
     /**
-     * Validates the format of a submitter's email address.
+     * Validates the format of an optional submitter contact email address.
      * Rejects null, blank, or excessively long values and checks that the
      * address contains a single valid email address.
      *
-     * @param value the email address entered by the submitter
+     * @param value the optional email address entered by the submitter
      * @return true if the email address has a valid format; false otherwise
      */
     private boolean isValidEmail(String value) {
