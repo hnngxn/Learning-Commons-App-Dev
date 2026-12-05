@@ -53,8 +53,8 @@ public class StaffInfo {
     private java.util.Set<Program> programs = new java.util.HashSet<>();
 
 
-    /** */
-    @Column(nullable = false)
+    /** Whether the staff member's email address has been verified. */
+    @Column(name = "email_verified", nullable = false)
     private boolean emailVerified = false;
 
 }
