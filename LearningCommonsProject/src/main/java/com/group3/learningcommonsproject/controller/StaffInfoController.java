@@ -1,29 +1,65 @@
 package com.group3.learningcommonsproject.controller;
 
-import com.group3.learningcommonsproject.entity.StaffInfo;
-import com.group3.learningcommonsproject.repository.StaffInfoRepository;
-import java.util.List;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import com.group3.learningcommonsproject.dto.StaffInfoDto;
 
+
+import com.group3.learningcommonsproject.service.StaffInfoService;
+import jakarta.validation.constraints.Pattern;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.List;
+
+@RequiredArgsConstructor
 @RestController
+@Validated
 @RequestMapping("/api/staff-information")
 public class StaffInfoController {
 
-    private final StaffInfoRepository staffInfoRepository;
+    private final StaffInfoService staffInfoService;
 
-    public StaffInfoController(StaffInfoRepository staffInfoRepository) {
-        this.staffInfoRepository = staffInfoRepository;
+    @GetMapping
+    public List<StaffInfoDto> getAllStaffInfo(
+            @RequestParam(required = false, defaultValue = "fullName")
+            String sortBy
+    ) {
+        if (!sortBy.matches("^(fullName|email|employeeId)$")) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid sortBy parameter"
+            );
+        }
+        return staffInfoService.getAllStaffInfo(sortBy);
     }
 
     @GetMapping("/filter")
-    public ResponseEntity<List<StaffInfo>> filterStaffByProgram(@RequestParam(required = false) Long programId) {
-        if (programId == null) {
-            return ResponseEntity.ok(staffInfoRepository.findAll());
-        }
-        return ResponseEntity.ok(staffInfoRepository.findByPrograms_Id(programId));
+    public List<StaffInfoDto> filterStaffByProgram(@RequestParam(required = false) Long programId) {
+        return staffInfoService.filterStaffByProgram(programId);
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public StaffInfoDto createStaffInfo(@Valid @RequestBody StaffInfoDto data) {
+        return staffInfoService.createStaffInfo(data);
+    }
+
+    @PutMapping("/{id}")
+    public StaffInfoDto updateStaffInfo(
+            @PathVariable Long id,
+            @Valid @RequestBody StaffInfoDto data
+    ) {
+        return staffInfoService.updateStaffInfo(id, data);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteStaffInfo(@PathVariable Long id) {
+        staffInfoService.deleteStaffInfo(id);
+
+        return ResponseEntity.noContent().build();
     }
 }

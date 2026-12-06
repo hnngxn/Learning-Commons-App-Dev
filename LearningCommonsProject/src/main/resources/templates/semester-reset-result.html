@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Semester reset complete | LC Points</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}"><link rel="stylesheet" th:href="@{/css/points-admin.css}">
+</head>
+<body class="points-admin">
+<header class="topbar"><a class="back" th:href="@{/}" aria-label="Back to home">‹</a><span class="brand"><b>Learning</b> Commons</span><span class="crumb">ADMIN · SEMESTER RESET</span></header>
+<main class="page">
+    <h1>Semester reset complete</h1>
+    <p class="notice success" role="status" th:text="|${#lists.size(receipt.rows)} staff reset for ${receipt.term} ${receipt.year}.|"></p>
+    <p class="muted" th:text="|Reset SR-${receipt.id} · saved ${receipt.resetAt}|"></p>
+    <p>Only continuing staff were updated. Staff marked Not continuing and all earlier event history were kept.</p>
+    <div class="table-scroll"><table class="table"><caption class="sr-only">Saved reset balances</caption>
+        <thead><tr><th scope="col">Student</th><th scope="col">Status</th><th scope="col">Before reset</th><th scope="col">Starting balance</th></tr></thead>
+        <tbody><tr th:each="person : ${receipt.rows}"><th scope="row" th:text="${person.fullName}"></th><td th:text="${person.status}"></td><td th:text="${person.previousPoints}"></td><td th:text="${person.startingPoints}"></td></tr></tbody>
+    </table></div>
+    <div class="actions"><a class="btn btn-primary" th:href="@{/}">Back to home</a><a class="btn btn-secondary" th:href="@{/admin/dashboard}">View staff balances</a><a class="btn btn-secondary" th:href="@{/admin/reset}">Semester reset</a></div>
+</main>
+</body>
+</html>
