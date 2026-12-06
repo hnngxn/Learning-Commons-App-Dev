@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import java.time.LocalDate;
 
 import java.util.UUID;
 
@@ -61,6 +62,12 @@ public class EventSubmissionService {
                     HttpStatus.BAD_REQUEST,
                     "Provide valid staff, event, date, entered-by name, and details."
             );
+        }
+
+        LocalDate today = LocalDate.now();
+        if (request.eventDate().isAfter(today) || request.eventDate().isBefore(today.minusDays(30))) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Event date must be today or within the last 30 days.");
         }
 
         try {

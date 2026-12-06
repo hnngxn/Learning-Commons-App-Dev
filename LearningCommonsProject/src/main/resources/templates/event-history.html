@@ -30,8 +30,8 @@
         <tr>
             <th>ID</th>
             <th>Date</th>
-            <th>Point Event ID</th>
-            <th>Staff ID</th>
+            <th>Event</th>
+            <th>Staff</th>
             <th>Points Applied</th>
             <th>Comments</th>
             <th>Action</th>
@@ -42,8 +42,8 @@
         <tr>
             <td th:text="${entry.id}">1</td>
             <td th:text="${entry.eventDate}">2026-11-24</td>
-            <td th:text="${entry.pointEventId}">1</td>
-            <td th:text="${entry.staffId != null ? entry.staffId : '—'}">—</td>
+            <td th:text="${eventNames.get(entry.pointEventId)}">1</td>
+            <td th:text="${staffNames.get(entry.staffId)}">—</td>
             <td><span th:class="${reversals.containsKey(entry.id) ? 'reversed-points' : ''}" th:text="${entry.pointsApplied > 0 ? '+' + entry.pointsApplied : entry.pointsApplied}">10</span> <span th:if="${reversals.containsKey(entry.id)}" class="badge badge-inactive">REVERSED</span></td>
             <td th:text="${entry.comments != null ? entry.comments : ''}">Sample comment</td>
             <td><a th:unless="${reversals.containsKey(entry.id)}" th:href="@{/admin/reverse/{id}(id=${entry.id})}" th:attr="aria-label=|Reverse entry PE-${entry.id}|">Reverse</a><span th:if="${reversals.containsKey(entry.id)}">Already reversed</span></td>
@@ -51,7 +51,7 @@
         <tr th:if="${reversals.containsKey(entry.id)}" class="offset-row">
             <td th:text="|Reversal of PE-${entry.id}|"></td>
             <td th:text="${reversals[entry.id].reversedAt}"></td>
-            <td th:text="${entry.pointEventId}"></td><td th:text="${entry.staffId}"></td>
+            <td th:text="${eventNames.get(entry.pointEventId)}"></td><td th:text="${staffNames.get(entry.staffId)}"></td>
             <td><strong th:text="${reversals[entry.id].points > 0 ? '+' + reversals[entry.id].points : reversals[entry.id].points}"></strong> <span class="badge badge-inactive">REVERSAL</span></td>
             <td th:text="${reversals[entry.id].reason}"></td><td></td>
         </tr>

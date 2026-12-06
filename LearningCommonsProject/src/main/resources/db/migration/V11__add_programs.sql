@@ -12,8 +12,19 @@ CREATE TABLE IF NOT EXISTS staff_programs (
     );
 
 INSERT INTO programs (program_name) VALUES
-                                        ('Supplemental Instruction (SI)'),
-                                        ('Peer Tutoring'),
-                                        ('Academic Coaching'),
-                                        ('Math & Science Support Center (MASS)'),
-                                        ('Writing Center');
+('Academic Coaching'),
+('Success Skills Workshops'),
+('Academic Writing Center'),
+('Learning Assistants'),
+('Learning Communities'),
+('Math & Science Support Center'),
+('Supplemental Review Sessions'),
+('Content Review Sessions'),
+('Supplemental Instruction'),
+('Peer Tutoring');
+
+INSERT INTO staff_programs (staff_id, program_id)
+SELECT s.id, p.id
+FROM staff_information s
+         JOIN (SELECT id, ROW_NUMBER() OVER (ORDER BY id) - 1 AS n FROM programs) p
+              ON p.n = MOD(s.id, 10);

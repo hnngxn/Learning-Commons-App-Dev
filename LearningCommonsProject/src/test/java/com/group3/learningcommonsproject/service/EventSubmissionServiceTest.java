@@ -55,7 +55,7 @@ class EventSubmissionServiceTest {
 
     private EventSubmissionRequest request(String comments) {
         return new EventSubmissionRequest(
-                1L, 2L, 5, LocalDate.of(2026, 11, 8),
+                1L, 2L, 5, LocalDate.now(),
                 comments, "Test Supervisor"
         );
     }
