@@ -1,5 +1,8 @@
 package com.group3.learningcommonsproject.controller;
 
+import com.group3.learningcommonsproject.entity.StaffInfo;
+import com.group3.learningcommonsproject.repository.ProgramRepository;
+import java.util.Set;
 import com.group3.learningcommonsproject.dto.DashboardRowDto;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -25,6 +28,7 @@ public class EligibilityDashboardController {
             List.of("Raise eligible", "Good standing", "Probation", "Termination");
 
     private final StaffInfoRepository staffInfoRepository;
+    private final ProgramRepository programRepository;
 
     /**
      * Creates the dashboard controller.
@@ -33,6 +37,7 @@ public class EligibilityDashboardController {
      */
     public EligibilityDashboardController(StaffInfoRepository staffInfoRepository) {
         this.staffInfoRepository = staffInfoRepository;
+        this.programRepository = programRepository;
     }
 
     /**
@@ -49,6 +54,7 @@ public class EligibilityDashboardController {
     public String dashboard(@RequestParam(defaultValue = "") String name,
                             @RequestParam(defaultValue = "") String position,
                             @RequestParam(defaultValue = "") String status,
+                            @RequestParam(required = false) Long program,
                             Model model) {
 
         List<DashboardRowDto> allStaff = staffInfoRepository.findAll().stream()
@@ -58,10 +64,15 @@ public class EligibilityDashboardController {
                         s.getCurrentPoints() == null ? 0 : s.getCurrentPoints()))
                 .toList();
 
+        Set<Long> inProgram = program == null ? null
+                : staffInfoRepository.findByPrograms_Id(program).stream()
+                .map(StaffInfo::getId).collect(Collectors.toSet());
+
         List<DashboardRowDto> rows = allStaff.stream()
                 .filter(r -> name.isBlank() || r.getFullName().toLowerCase().contains(name.trim().toLowerCase()))
                 .filter(r -> position.isBlank() || position.equals(r.getPosition1()) || position.equals(r.getPosition2()))
                 .filter(r -> status.isBlank() || status.equals(r.getStatus()))
+                .filter(r -> inProgram == null || inProgram.contains(r.getId()))
                 .sorted(Comparator.comparingInt(DashboardRowDto::getCurrentPoints).reversed())
                 .toList();
 
@@ -83,6 +94,8 @@ public class EligibilityDashboardController {
         model.addAttribute("name", name);
         model.addAttribute("position", position);
         model.addAttribute("status", status);
+        model.addAttribute("programs", programRepository.findAll(org.springframework.data.domain.Sort.by("programName")));
+        model.addAttribute("program", program);
         return "eligibility-dashboard";
     }
 }

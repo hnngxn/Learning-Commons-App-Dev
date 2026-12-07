@@ -4,78 +4,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Entry submitted | LC Points</title>
-    <style>
-        * { box-sizing: border-box; }
-        body {
-            margin: 0;
-            background: #f5f6f8;
-            color: #202b3c;
-            font-family: system-ui, sans-serif;
-        }
-        header {
-            padding: 20px 32px;
-            background: #172d46;
-            color: white;
-            font-weight: 700;
-        }
-        main {
-            max-width: 800px;
-            margin: 48px auto;
-            padding: 0 24px;
-        }
-        .label {
-            font-size: 13px;
-            font-weight: 700;
-            color: #356448;
-            letter-spacing: .08em;
-        }
-        h1 { margin-bottom: 12px; }
-        .card {
-            margin: 28px 0;
-            padding: 24px;
-            border: 1px solid #dce2e9;
-            border-radius: 10px;
-            background: white;
-        }
-        dl {
-            display: grid;
-            grid-template-columns: 160px 1fr;
-            gap: 16px;
-            margin: 0;
-        }
-        dt { font-weight: 600; }
-        dd { margin: 0; overflow-wrap: anywhere; }
-        .notice {
-            padding: 16px;
-            background: #fff4d9;
-            border-left: 4px solid #a66a00;
-        }
-        nav { display: flex; flex-wrap: wrap; gap: 12px; }
-        nav a {
-            padding: 12px 18px;
-            border: 1px solid #214e79;
-            border-radius: 6px;
-            color: #214e79;
-            text-decoration: none;
-        }
-        nav a.primary { background: #214e79; color: white; }
-        a:focus-visible { outline: 3px solid #a66a00; outline-offset: 3px; }
-        @media (max-width: 540px) {
-            dl { grid-template-columns: 1fr; gap: 8px; }
-            dd { margin-bottom: 12px; }
-        }
-    </style>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/points-admin.css}">
 </head>
-<body>
-<header>LC Points · Learning Commons</header>
+<body class="points-admin">
+<header class="topbar">
+    <a class="back" th:href="@{/}" aria-label="Back">‹</a>
+    <span class="brand"><b>Learning</b> Commons</span>
+    <span class="crumb">STAFF POINTS · SUBMITTED</span>
+</header>
 
-<main>
-    <p class="label">SUBMITTED</p>
+<main class="page">
     <h1>Entry submitted</h1>
-    <p>Your point entry has been saved.</p>
+    <p class="notice success" role="status">Your point entry has been saved.</p>
 
-    <section class="card" aria-label="Saved entry details">
-        <dl>
+    <section class="reversal-details" aria-label="Saved entry details">
+        <dl class="entry-details">
             <dt>Record ID</dt>
             <dd th:text="|PE-${entry.id}|">PE-2041</dd>
 
@@ -113,7 +57,7 @@
                         · At or above the 125-point raise threshold
                     </span>
                     <span th:if="${entry.balanceAfter < 125}"
-                          th:text="|· ${125 - entry.balanceAfter} below the raise threshold|">
+                          th:text="| ${125 - entry.balanceAfter} below the raise threshold|">
                     </span>
                 </small>
             </dd>
@@ -125,15 +69,15 @@
         </dl>
     </section>
 
-    <p class="notice">
+    <p class="notice warning">
         Email notifications are not connected to this submission flow.
         No confirmation email has been sent by this feature.
     </p>
 
-    <nav aria-label="Next actions">
-        <a th:href="@{/history}">View event history</a>
-        <a class="primary" th:href="@{/}">Back to home</a>
-        <a th:href="@{/entries/new(staff=${staffId})}"
+    <nav class="actions" aria-label="Next actions">
+        <a class="btn btn-secondary" th:href="@{/history}">View event history</a>
+        <a class="btn btn-primary" th:href="@{/}">Back to home</a>
+        <a class="btn btn-secondary" th:href="@{/entries/new(staff=${staffId})}"
            th:text="|Enter another for ${staffName}|">
             Enter another
         </a>
