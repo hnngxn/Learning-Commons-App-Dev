@@ -13,26 +13,45 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-// Returns HTML pages (Thymeleaf templates), not JSON like PointEventController.
-// Validation and saving live in PointEventService so both controllers follow the same rules.
+/**
+ * Serves the Thymeleaf pages for viewing, creating, and editing point-event definitions.
+ *
+ * <p>Validation and persistence are delegated to {@link PointEventService}, which keeps the
+ * page behavior consistent with the REST API.</p>
+ */
 @Controller
 @RequestMapping("/admin/event-types")
 public class PointEventPageController {
 
     private final PointEventService pointEventService;
 
+    /**
+     * Creates the page controller.
+     *
+     * @param pointEventService service that validates and manages point events
+     */
     public PointEventPageController(PointEventService pointEventService) {
         this.pointEventService = pointEventService;
     }
 
-    // Screen 12: list of all event types
+    /**
+     * Displays all event types.
+     *
+     * @param model view model populated with event definitions
+     * @return the event-types template name
+     */
     @GetMapping
     public String listEventTypes(Model model) {
         model.addAttribute("eventTypes", pointEventService.findAll());
         return "event-types";
     }
 
-    // Screen 12a in Add mode: empty form, Bonus picked by default
+    /**
+     * Displays an empty event form with the Bonus category selected.
+     *
+     * @param model view model populated with the form object
+     * @return the event-type form template name
+     */
     @GetMapping("/new")
     public String newEventTypeForm(Model model) {
         PointEventDto form = new PointEventDto();
@@ -41,14 +60,29 @@ public class PointEventPageController {
         return "event-type-form";
     }
 
-    // Screen 12a in Edit mode: form filled with the existing event type
+    /**
+     * Displays an event form populated with the selected event.
+     *
+     * @param id identifier of the event to edit
+     * @param model view model populated with the event
+     * @return the event-type form template name
+     */
     @GetMapping("/{id}/edit")
     public String editEventTypeForm(@PathVariable Long id, Model model) {
         model.addAttribute("form", pointEventService.findById(id));
         return "event-type-form";
     }
 
-    // One save for both Add and Edit: no id = new, has id = update
+    /**
+     * Validates and creates or updates a point-event definition.
+     * Returns to the form when binding or business validation fails.
+     *
+     * @param form submitted event details
+     * @param bindingResult binding and conversion errors for the submitted form
+     * @param model view model used to display form errors
+     * @param redirectAttributes flash attributes used after a successful save
+     * @return the form template on failure, or a redirect to the event list
+     */
     @PostMapping("/save")
     public String saveEventType(@ModelAttribute("form") PointEventDto form, BindingResult bindingResult,
                                 Model model, RedirectAttributes redirectAttributes) {

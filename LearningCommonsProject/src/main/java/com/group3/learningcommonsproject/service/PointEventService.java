@@ -11,20 +11,33 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-// Business rules for point event types live here so the HTML pages and the REST API
-// can't drift apart. Controllers only translate HTTP in and out.
+/**
+ * Validates and manages point-event definitions for both REST and page controllers.
+ */
 @Service
 public class PointEventService {
 
+    /** Category used for events that award points. */
     public static final String BONUS = "Bonus";
+    /** Category used for events that deduct points. */
     public static final String INFRACTION = "Infraction";
 
     private final PointEventRepository pointEventRepository;
 
+    /**
+     * Creates the service with its persistence repository.
+     *
+     * @param pointEventRepository repository used to load and save point events
+     */
     public PointEventService(PointEventRepository pointEventRepository) {
         this.pointEventRepository = pointEventRepository;
     }
 
+    /**
+     * Returns all events ordered by category and then event name.
+     *
+     * @return point-event DTOs in display order
+     */
     public List<PointEventDto> findAll() {
         return pointEventRepository.findAll(Sort.by("eventType", "eventName"))
                 .stream()
@@ -32,11 +45,24 @@ public class PointEventService {
                 .toList();
     }
 
+    /**
+     * Finds an event by identifier and converts it to a DTO.
+     *
+     * @param id identifier of the event
+     * @return the matching event as a DTO
+     * @throws ResourceNotFoundException if no event has the identifier
+     */
     public PointEventDto findById(Long id) {
         return toDto(getOrThrow(id));
     }
 
-    // Category is only set when created, never changed afterwards
+    /**
+     * Validates and persists a new event. Its category is fixed at creation time.
+     *
+     * @param request event details to validate and create
+     * @return the persisted event
+     * @throws BadRequest if the request violates event rules
+     */
     @Transactional
     public PointEventDto create(PointEventDto request) {
         throwIfInvalid(request, request.getEventType());
@@ -47,8 +73,15 @@ public class PointEventService {
         return toDto(pointEventRepository.save(event));
     }
 
-    // Validates against the stored category, not the one in the request, so a tampered
-    // form or API call can't save an Infraction with positive points.
+    /**
+     * Validates and persists changes to an event without allowing its category to change.
+     *
+     * @param id identifier of the event to update
+     * @param request new event values; a null active value leaves the stored value unchanged
+     * @return the persisted event
+     * @throws ResourceNotFoundException if no event has the identifier
+     * @throws BadRequest if the request violates event rules
+     */
     @Transactional
     public PointEventDto update(Long id, PointEventDto request) {
         PointEvent event = getOrThrow(id);
@@ -61,8 +94,13 @@ public class PointEventService {
         return toDto(pointEventRepository.save(event));
     }
 
-    // Returns an error message, or null if the request is valid.
-    // eventType is passed separately so update() can check against the stored category.
+    /**
+     * Checks whether a point-event request satisfies the rules for the given category.
+     *
+     * @param request event values to validate
+     * @param eventType category to validate against
+     * @return a validation message, or {@code null} when the request is valid
+     */
     public static String validate(PointEventDto request, String eventType) {
         if (request.getEventName() == null || request.getEventName().isBlank()) {
             return "Name is required.";
@@ -85,6 +123,12 @@ public class PointEventService {
         return null;
     }
 
+    /**
+     * Throws a {@link BadRequest} when the supplied event values are invalid.
+     *
+     * @param request event values to validate
+     * @param eventType category to validate against
+     */
     private static void throwIfInvalid(PointEventDto request, String eventType) {
         String error = validate(request, eventType);
         if (error != null) {
@@ -92,16 +136,35 @@ public class PointEventService {
         }
     }
 
+    /**
+     * Copies the user-editable fields from a DTO to an entity.
+     *
+     * @param event entity whose editable fields are updated
+     * @param request DTO containing the new field values
+     */
     private static void applyEditableFields(PointEvent event, PointEventDto request) {
         event.setEventName(request.getEventName().trim());
         event.setMinPoints(request.getMinPoints());
         event.setMaxPoints(request.getMaxPoints());
     }
 
+    /**
+     * Loads an event or raises the application's not-found exception.
+     *
+     * @param id identifier of the event to load
+     * @return the matching entity
+     * @throws ResourceNotFoundException if no event has the identifier
+     */
     private PointEvent getOrThrow(Long id) {
         return pointEventRepository.findById(id).orElseThrow(ResourceNotFoundException::new);
     }
 
+    /**
+     * Converts a persisted event entity to its API DTO representation.
+     *
+     * @param event entity to convert
+     * @return the corresponding event DTO
+     */
     private static PointEventDto toDto(PointEvent event) {
         return new PointEventDto(event.getId(), event.getEventName(), event.getEventType(),
                 event.getMinPoints(), event.getMaxPoints(), event.isActive());

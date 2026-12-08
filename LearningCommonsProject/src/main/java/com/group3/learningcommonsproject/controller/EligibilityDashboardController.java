@@ -17,7 +17,9 @@ import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-//totals and status for every staff member
+/**
+ * Renders the staff eligibility dashboard with optional name, position, and status filters.
+ */
 @Controller
 @RequestMapping("/admin/dashboard")
 public class EligibilityDashboardController {
@@ -28,12 +30,26 @@ public class EligibilityDashboardController {
     private final StaffInfoRepository staffInfoRepository;
     private final ProgramRepository programRepository;
 
-    public EligibilityDashboardController(StaffInfoRepository staffInfoRepository,
-                                          ProgramRepository programRepository) {
+    /**
+     * Creates the dashboard controller.
+     *
+     * @param staffInfoRepository repository used to load staff records
+     */
+    public EligibilityDashboardController(StaffInfoRepository staffInfoRepository) {
         this.staffInfoRepository = staffInfoRepository;
         this.programRepository = programRepository;
     }
 
+    /**
+     * Builds the staff eligibility dashboard by filtering and sorting staff records,
+     * calculating eligibility-status counts, and preparing available filter options.
+     *
+     * @param name optional case-insensitive name filter
+     * @param position optional position filter
+     * @param status optional eligibility-status filter
+     * @param model view model populated with dashboard rows, summary counts, and filter options
+     * @return the eligibility dashboard template name
+     */
     @GetMapping
     public String dashboard(@RequestParam(defaultValue = "") String name,
                             @RequestParam(defaultValue = "") String position,

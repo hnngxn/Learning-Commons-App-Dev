@@ -12,12 +12,22 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+/**
+ * Performs staff-record validation, persistence, and entity/DTO conversion.
+ */
 @Service
 @AllArgsConstructor
 public class StaffInfoService {
     private final StaffInfoRepository staffInfoRepository;
     private final StaffInfoMapper staffInfoMapper;
 
+    /**
+     * Creates a staff record after checking the required fields.
+     *
+     * @param data staff information to create
+     * @return the saved staff information
+     * @throws BadRequest if any required staff field is missing
+     */
     @Transactional
     public StaffInfoDto createStaffInfo(StaffInfoDto data) {
         var staffInfo = staffInfoMapper.toEntity(data);
@@ -35,6 +45,15 @@ public class StaffInfoService {
         return staffInfoMapper.toDto(staffInfo);
     }
 
+    /**
+     * Updates an existing staff record with the supplied DTO values.
+     *
+     * @param id identifier of the staff record to update
+     * @param data DTO containing the updated staff information
+     * @return the updated staff information
+     * @throws BadRequest if {@code data} is null
+     * @throws ResourceNotFoundException if no staff record has the identifier
+     */
     @Transactional
     public StaffInfoDto updateStaffInfo(Long id, StaffInfoDto data) {
         if (data == null) throw new BadRequest("Nothing Exists!");
@@ -45,6 +64,12 @@ public class StaffInfoService {
         return staffInfoMapper.toDto(staffInfo);
     }
 
+    /**
+     * Deletes a staff record.
+     *
+     * @param id identifier of the staff record to delete
+     * @throws ResourceNotFoundException if no staff record has the identifier
+     */
     @Transactional
     public void deleteStaffInfo(Long id) {
         var staffInfo = staffInfoRepository.findById(id)

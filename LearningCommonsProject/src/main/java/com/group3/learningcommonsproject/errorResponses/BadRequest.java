@@ -1,8 +1,14 @@
 package com.group3.learningcommonsproject.errorResponses;
 
-// Thrown when a request breaks a business rule. The message is safe to show to the user:
-// the page controller puts it on the form, and ApiExceptionHandler returns it as JSON.
+/**
+ * Indicates that a request violates a business rule and carries a message suitable for clients.
+ */
 public class BadRequest extends RuntimeException {
+    /**
+     * Creates a business-rule validation exception.
+     *
+     * @param message client-safe explanation of the invalid request
+     */
     public BadRequest(String message) {
         super(message);
     }

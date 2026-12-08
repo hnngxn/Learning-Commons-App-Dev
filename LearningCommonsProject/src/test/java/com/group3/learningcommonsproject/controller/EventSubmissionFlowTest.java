@@ -12,10 +12,13 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.mock.web.MockHttpSession;
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.web.context.WebApplicationContext;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -28,13 +31,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "spring.datasource.driver-class-name=org.h2.Driver",
         "spring.datasource.username=sa", "spring.datasource.password=",
         "spring.flyway.enabled=false", "spring.jpa.hibernate.ddl-auto=create-drop",
-        "spring.jpa.database-platform=org.hibernate.dialect.H2Dialect"
+        "spring.jpa.database-platform=org.hibernate.dialect.H2Dialect",
+        "app.public-base-url=https://learningcommons.example"
 })
 class EventSubmissionFlowTest {
     @Autowired WebApplicationContext context;
     @Autowired StaffInfoRepository staff;
     @Autowired PointEventRepository events;
     @Autowired EventLogRepository logs;
+    @MockitoBean JavaMailSender mailSender;
     MockMvc mvc;
     StaffInfo person;
     PointEvent event;
@@ -46,6 +51,7 @@ class EventSubmissionFlowTest {
         logs.deleteAll();
         staff.deleteAll();
         events.deleteAll();
+        org.mockito.Mockito.clearInvocations(mailSender);
         mvc = MockMvcBuilders.webAppContextSetup(context).build();
         session = new MockHttpSession();
         person = new StaffInfo();
@@ -55,6 +61,21 @@ class EventSubmissionFlowTest {
         person.setSupervisor1("Supervisor");
         person.setCurrentPoints(120);
         person = staff.saveAndFlush(person);
+        StaffInfo submitter = new StaffInfo();
+        submitter.setFullName("Reviewer");
+        submitter.setEmail("reviewer@example.test");
+        submitter.setPosition1("Reviewer");
+        submitter.setSupervisor1("Supervisor");
+        submitter.setCurrentPoints(120);
+        staff.saveAndFlush(submitter);
+        StaffInfo supervisor = new StaffInfo();
+        supervisor.setFullName("Supervisor");
+        supervisor.setEmail("supervisor@example.test");
+        supervisor.setPosition1("Supervisor");
+        supervisor.setSupervisor1("Test Manager");
+        supervisor.setCurrentPoints(0);
+        supervisor.setEmailVerified(true);
+        staff.saveAndFlush(supervisor);
         event = new PointEvent();
         event.setEventName("Job Performance");
         event.setEventType("Bonus");
@@ -197,6 +218,56 @@ class EventSubmissionFlowTest {
         assertThat(session.getAttribute("submissionDraft")).isNull();
         assertThat(logs.count()).isZero();
         assertBalance(120);
+        org.mockito.Mockito.verifyNoInteractions(mailSender);
+    }
+
+    @Test
+    void successfulSubmissionNotifiesSubmitterAndAssignedSupervisor() throws Exception {
+        mvc.perform(review()).andExpect(status().isOk());
+        var draft = draft();
+
+        MvcResult result = mvc.perform(post("/entries").session(session)
+                        .param("token", draft.token()))
+                .andExpect(status().is3xxRedirection()).andReturn();
+
+        assertThat(logs.count()).isEqualTo(1);
+        Long entryId = logs.findAll().get(0).getId();
+        var captor = org.mockito.ArgumentCaptor.forClass(SimpleMailMessage.class);
+        org.mockito.Mockito.verify(mailSender,
+                org.mockito.Mockito.timeout(2_000).times(2)).send(captor.capture());
+        assertThat(captor.getAllValues())
+                .anySatisfy(message -> {
+                    assertThat(message.getTo()).containsExactly("reviewer@example.test");
+                    assertThat(message.getText()).contains("successfully submitted and received");
+                })
+                .anySatisfy(message -> {
+                    assertThat(message.getTo()).containsExactly("supervisor@example.test");
+                    assertThat(message.getText())
+                            .contains("requires your attention")
+                            .contains("Submitted by: Reviewer")
+                            .contains("https://learningcommons.example/entries/" + entryId);
+                });
+
+        mvc.perform(post("/entries").session(session).param("token", draft.token()))
+                .andExpect(redirectedUrl(result.getResponse().getRedirectedUrl()));
+        org.mockito.Mockito.verifyNoMoreInteractions(mailSender);
+    }
+
+    @Test
+    void emailDeliveryFailureDoesNotRollBackSavedEntry() throws Exception {
+        org.mockito.Mockito.doThrow(new org.springframework.mail.MailSendException(
+                "SMTP unavailable"
+        )).when(mailSender).send(org.mockito.ArgumentMatchers.any(SimpleMailMessage.class));
+
+        mvc.perform(review()).andExpect(status().isOk());
+        var draft = draft();
+        mvc.perform(post("/entries").session(session).param("token", draft.token()))
+                .andExpect(status().is3xxRedirection());
+
+        assertThat(logs.count()).isEqualTo(1);
+        org.mockito.Mockito.verify(mailSender,
+                org.mockito.Mockito.timeout(2_000).times(2))
+                .send(org.mockito.ArgumentMatchers.any(SimpleMailMessage.class));
     }
 
     @Test
